@@ -47,7 +47,64 @@
                             border: 'var(--sage-border)',
                             ink: 'var(--sage-ink)',
                         },
+                        lilac: {
+                            bg: 'var(--lilac-bg)',
+                            border: 'var(--lilac-border)',
+                            ink: 'var(--lilac-ink)',
+                        },
                     }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-paper: #FFFFFF;
+            --bg-surface: #FFFFFF;
+            --bg-dock: #ECEAE8;
+            --text-ink: #4A3C35;
+            --text-cocoa: #7D6B62;
+            --border-line: #CFC5BE;
+            --pink-bg: #FFF5F7;
+            --pink-border: #F4B8C4;
+            --pink-ink: #9A4D63;
+            --hachi-bg: #F2F7FA;
+            --hachi-border: #8FB4C7;
+            --hachi-ink: #3D677D;
+            --butter-bg: #FFFBEB;
+            --butter-border: #F2DF9B;
+            --butter-ink: #85681B;
+            --sage-bg: #F2F8F4;
+            --sage-border: #9EC7AE;
+            --sage-ink: #376B4C;
+            --lilac-bg: #F7F3FC;
+            --lilac-border: #C8B5E6;
+            --lilac-ink: #644A8F;
+        }
+
+        html.dark {
+            --bg-paper: #1B1716;
+            --bg-surface: #241F1E;
+            --bg-dock: #2F2927;
+            --text-ink: #F5ECE6;
+            --text-cocoa: #C5B4AA;
+            --border-line: #493E3A;
+            --pink-bg: #362228;
+            --pink-border: #B86B7D;
+            --pink-ink: #F7C6D2;
+            --hachi-bg: #1E2D36;
+            --hachi-border: #5E89A1;
+            --hachi-ink: #BCE0F2;
+            --butter-bg: #332C1B;
+            --butter-border: #B89B4C;
+            --butter-ink: #F6E3A6;
+            --sage-bg: #1D2F25;
+            --sage-border: #5A8B6E;
+            --sage-ink: #BFE5CE;
+            --lilac-bg: #2B2238;
+            --lilac-border: #9579C2;
+            --lilac-ink: #E2D4F8;
+        }
                 }
             }
         }
@@ -119,14 +176,38 @@
 
         .pill-select {
             appearance: none;
+            -webkit-appearance: none;
+            background-color: var(--bg-dock);
+            color: var(--text-ink);
+            border-color: var(--border-line);
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A3C35' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 0.55rem center;
-            padding-right: 1.75rem;
+            background-position: right 0.65rem center;
+            padding-right: 1.9rem;
         }
 
         html.dark .pill-select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F5ECE6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-color: #352D29;
+            color: #F5EFEA;
+            border-color: #6B5B53;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F5EFEA' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
+
+        html.dark .pill-select option,
+        html.dark select option {
+            background-color: #241F1E;
+            color: #F5EFEA;
+        }
+
+        html.dark input,
+        html.dark select {
+            color-scheme: dark;
+        }
+
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #B8A69C;
+            opacity: 1;
         }
 
         .tabular-nums {
@@ -219,7 +300,7 @@
                 <h2 class="font-display text-base font-bold text-ink">Earnings by Category</h2>
                 <button type="button" onclick="setCategory('all')" class="text-xs font-semibold text-cocoa hover:text-ink underline underline-offset-2">Show all</button>
             </div>
-            <div id="category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <div id="category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
         </section>
 
         <!-- Filter & Search Dock -->
@@ -229,9 +310,9 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <div class="relative flex-1 sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-cocoa absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input id="search-input" type="search" oninput="handleSearch(this.value)" placeholder="Search name, item, or source..." class="w-full pl-9 pr-3 py-2 rounded-full text-sm bg-dock/70 border border-line text-ink placeholder:text-cocoa focus:outline-none focus:border-hachi-border">
+                        <input id="search-input" type="search" oninput="handleSearch(this.value)" placeholder="Search name, item, or source..." class="w-full pl-9 pr-3 py-2 rounded-full text-sm bg-dock/80 dark:bg-[#2E2724] border border-line dark:border-[#5D4E47] text-ink placeholder:text-cocoa focus:outline-none focus:border-hachi-border">
                     </div>
-                    <select id="sort-select" onchange="handleSort(this.value)" class="pill-select px-3.5 py-2 rounded-full text-sm font-medium bg-dock/70 border border-line text-ink focus:outline-none focus:border-hachi-border">
+                    <select id="sort-select" onchange="handleSort(this.value)" class="pill-select px-3.5 py-2 rounded-full text-sm font-medium bg-dock/80 dark:bg-[#352D29] border border-line dark:border-[#6B5B53] text-ink focus:outline-none focus:border-hachi-border">
                         <option value="due">Sort: Due Date</option>
                         <option value="newest">Sort: Newest</option>
                         <option value="price-high">Sort: Price (High → Low)</option>
@@ -428,6 +509,7 @@
             poster: { label: 'Poster', dot: '#8FB4C7', pillClass: 'bg-hachi-bg border-hachi-border text-hachi-ink', widgetBorder: 'border-hachi-border' },
             photobooth: { label: 'Photobooth', dot: '#F2DF9B', pillClass: 'bg-butter-bg border-butter-border text-butter-ink', widgetBorder: 'border-butter-border' },
             'fuzzy wire': { label: 'Fuzzy Wire', dot: '#9EC7AE', pillClass: 'bg-sage-bg border-sage-border text-sage-ink', widgetBorder: 'border-sage-border' },
+            pin: { label: 'Pins', dot: '#C8B5E6', pillClass: 'bg-lilac-bg border-lilac-border text-lilac-ink', widgetBorder: 'border-lilac-border' },
         };
 
         let supabaseClient = null;
@@ -504,6 +586,12 @@
             if (category === 'photobooth') {
                 return {
                     extraStrip: Boolean(s.extraStrip),
+                };
+            }
+            if (category === 'pin') {
+                return {
+                    backing: ['Pinback', 'Acrylic', 'Enamel'].includes(s.backing) ? s.backing : 'Pinback',
+                    notes: String(s.notes || '').trim(),
                 };
             }
             return {};
@@ -756,6 +844,7 @@
             if (cat === 'fuzzy wire') return `${s.type}${s.notes ? ` · ${s.notes}` : ''}`;
             if (cat === 'sticker') return `${s.size}`;
             if (cat === 'photobooth') return s.extraStrip ? 'Extra strip' : 'Standard strip';
+            if (cat === 'pin') return `${s.backing}${s.notes ? ` · ${s.notes}` : ''}`;
             return '';
         }
 
@@ -777,7 +866,7 @@
 
         function buildStatusSelect(order) {
             return `
-                <select onchange="updateOrderStatus('${order.id}', this.value)" class="pill-select px-2.5 py-1 rounded-full text-xs font-semibold border border-line bg-dock/70 text-ink">
+                <select onchange="updateOrderStatus('${order.id}', this.value)" class="pill-select px-3 py-1 rounded-full text-xs font-semibold border border-line dark:border-[#6B5B53] bg-dock/80 dark:bg-[#352D29] text-ink focus:outline-none focus:border-hachi-border">
                     <option value="not_started" ${order.status === 'not_started' ? 'selected' : ''}>Not Started</option>
                     <option value="almost_done" ${order.status === 'almost_done' ? 'selected' : ''}>Almost Done</option>
                     <option value="to_be_delivered" ${order.status === 'to_be_delivered' ? 'selected' : ''}>To Be Delivered</option>
@@ -790,7 +879,7 @@
             const bal = getRemainingBalance(order);
             return `
                 <div class="space-y-1">
-                    <select onchange="updatePaymentStatus('${order.id}', this.value)" class="pill-select px-2.5 py-1 rounded-full text-xs font-semibold border border-line bg-dock/70 text-ink">
+                    <select onchange="updatePaymentStatus('${order.id}', this.value)" class="pill-select px-3 py-1 rounded-full text-xs font-semibold border border-line dark:border-[#6B5B53] bg-dock/80 dark:bg-[#352D29] text-ink focus:outline-none focus:border-hachi-border">
                         <option value="unpaid" ${order.paymentStatus === 'unpaid' ? 'selected' : ''}>Unpaid</option>
                         <option value="downpayment" ${order.paymentStatus === 'downpayment' ? 'selected' : ''}>50% DP</option>
                         <option value="paid" ${order.paymentStatus === 'paid' ? 'selected' : ''}>Paid</option>
@@ -837,7 +926,9 @@
                 const active = activeCategory === key;
                 return `
                     <button type="button" onclick="setCategory('${key}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                        active ? 'bg-ink text-paper border-ink' : 'bg-surface border-line text-cocoa hover:text-ink'
+                        active
+                            ? 'bg-ink text-paper border-ink dark:bg-[#F5EFEA] dark:text-[#1D1816] dark:border-[#F5EFEA]'
+                            : 'bg-surface dark:bg-[#2E2724] border-line dark:border-[#5D4E47] text-cocoa hover:text-ink'
                     }">${label}</button>
                 `;
             }).join('');
@@ -856,8 +947,8 @@
             document.getElementById('active-count-badge').textContent = active.length;
             document.getElementById('finished-count-badge').textContent = finished.length;
 
-            const totals = { sticker: 0, poster: 0, photobooth: 0, 'fuzzy wire': 0 };
-            const counts = { sticker: 0, poster: 0, photobooth: 0, 'fuzzy wire': 0 };
+            const totals = { sticker: 0, poster: 0, photobooth: 0, 'fuzzy wire': 0, pin: 0 };
+            const counts = { sticker: 0, poster: 0, photobooth: 0, 'fuzzy wire': 0, pin: 0 };
             orders.forEach(o => {
                 const items = normalizeItems(o.items, o.order, o.category, o.price);
                 items.forEach(it => {
@@ -1049,8 +1140,7 @@
             }
             if (cat === 'sticker') {
                 return `
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="text-cocoa">Size:</span>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
                         <select onchange="updateDraftItem(${idx}, 'specs.size', this.value)" class="pill-select px-2.5 py-1.5 rounded-xl bg-surface border border-line text-ink">
                             <option value="3x3" ${s.size === '3x3' ? 'selected' : ''}>3x3</option>
                             <option value="4.5x4.5" ${s.size === '4.5x4.5' ? 'selected' : ''}>4.5x4.5</option>
@@ -1059,11 +1149,23 @@
                     </div>
                 `;
             }
+            if (cat === 'photobooth') {
+                return `
+                    <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
+                        <input type="checkbox" ${s.extraStrip ? 'checked' : ''} onchange="updateDraftItem(${idx}, 'specs.extraStrip', this.checked)" class="rounded">
+                        Extra strip
+                    </label>
+                `;
+            }
             return `
-                <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
-                    <input type="checkbox" ${s.extraStrip ? 'checked' : ''} onchange="updateDraftItem(${idx}, 'specs.extraStrip', this.checked)" class="rounded">
-                    Extra strip
-                </label>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <select onchange="updateDraftItem(${idx}, 'specs.backing', this.value)" class="pill-select px-2.5 py-1.5 rounded-xl bg-surface border border-line text-ink">
+                        <option value="Pinback" ${s.backing === 'Pinback' ? 'selected' : ''}>Pinback</option>
+                        <option value="Acrylic" ${s.backing === 'Acrylic' ? 'selected' : ''}>Acrylic</option>
+                        <option value="Enamel" ${s.backing === 'Enamel' ? 'selected' : ''}>Enamel</option>
+                    </select>
+                    <input type="text" value="${escapeHtml(s.notes)}" placeholder="Pin specs (size, finish, design...)" oninput="updateDraftItem(${idx}, 'specs.notes', this.value)" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-surface border border-line text-ink">
+                </div>
             `;
         }
 
@@ -1077,6 +1179,7 @@
                             <option value="poster" ${it.category === 'poster' ? 'selected' : ''}>Poster</option>
                             <option value="photobooth" ${it.category === 'photobooth' ? 'selected' : ''}>Photobooth</option>
                             <option value="fuzzy wire" ${it.category === 'fuzzy wire' ? 'selected' : ''}>Fuzzy Wire</option>
+                            <option value="pin" ${it.category === 'pin' ? 'selected' : ''}>Pins</option>
                         </select>
                         <input type="text" required value="${escapeHtml(it.item)}" placeholder="Item title" oninput="updateDraftItem(${idx}, 'item', this.value)" class="sm:col-span-5 px-3 py-2 rounded-xl text-xs bg-surface border border-line text-ink">
                         <input type="number" min="1" value="${it.qty}" placeholder="Qty" oninput="updateDraftItem(${idx}, 'qty', Number(this.value) || 1)" class="sm:col-span-2 px-2.5 py-2 rounded-xl text-xs font-mono bg-surface border border-line text-ink">
