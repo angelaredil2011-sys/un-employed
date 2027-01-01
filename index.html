@@ -930,12 +930,24 @@
             const qty = Math.max(1, Math.floor(Number(raw?.qty) || 1));
             const price = Math.max(0, Number(raw?.price ?? fallbackPrice) || 0);
             const item = String(raw?.item ?? raw?.order ?? '').trim();
+            const posterSize = ['A4', 'A5', 'A6'].includes(raw?.posterSize) ? raw.posterSize : 'A4';
+            const posterLaminated = Boolean(raw?.posterLaminated);
+            const wireType = ['Keychain', 'Bouquet'].includes(raw?.wireType) ? raw.wireType : 'Keychain';
+            const wireSpecs = String(raw?.wireSpecs || '').trim();
+            const stickerSize = ['3x3', '4.5x4.5', '6x6'].includes(raw?.stickerSize) ? raw.stickerSize : '3x3';
+            const extraStrip = Boolean(raw?.extraStrip);
             return {
                 id: raw?.id || ('itm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
                 category,
                 item,
                 qty,
-                price
+                price,
+                posterSize,
+                posterLaminated,
+                wireType,
+                wireSpecs,
+                stickerSize,
+                extraStrip
             };
         }
 
@@ -1396,12 +1408,9 @@
         function buildPaymentSelect(item) {
             const style = PAYMENT_STYLES[item.paymentStatus] || PAYMENT_STYLES.unpaid;
             const remaining = getRemainingBalance(item);
-            const balanceHint = item.paymentStatus === 'downpayment' && remaining > 0
-                ? `<div class="text-[10px] font-mono text-butter-ink mt-1">${formatPeso(remaining)} left</div>`
-                : item.paymentStatus === 'unpaid' && remaining > 0
-                    ? `<div class="text-[10px] font-mono text-blush-ink mt-1">${formatPeso(remaining)} left</div>`
-                    : '';
-
+            const balanceHtml = remaining > 0
+                ? `<div class="text-[10px] font-mono font-semibold text-cocoa mt-1">${formatPeso(remaining)} left</div>`
+                : '';
             return `
                 <div>
                     <select
@@ -1413,9 +1422,27 @@
                         <option value="downpayment" ${item.paymentStatus === 'downpayment' ? 'selected' : ''}>50% DP</option>
                         <option value="paid" ${item.paymentStatus === 'paid' ? 'selected' : ''}>Paid</option>
                     </select>
-                    ${balanceHint}
+                    ${balanceHtml}
                 </div>
             `;
+        }
+
+        function formatItemSpecs(it) {
+            if (it.category === 'poster') {
+                const lam = it.posterLaminated ? 'Laminated' : 'Not laminated';
+                return `${it.posterSize || 'A4'} · ${lam}`;
+            }
+            if (it.category === 'fuzzy wire') {
+                const type = it.wireType || 'Keychain';
+                return it.wireSpecs ? `${type} · ${it.wireSpecs}` : type;
+            }
+            if (it.category === 'sticker') {
+                return `${it.stickerSize || '3x3'}`;
+            }
+            if (it.category === 'photobooth') {
+                return it.extraStrip ? 'Extra strip' : '';
+            }
+            return '';
         }
 
         function buildItemsListHtml(item, compact = false) {
@@ -1426,17 +1453,21 @@
                         const cat = getCategoryMeta(it.category);
                         const qty = Math.max(1, Number(it.qty) || 1);
                         const sub = qty * (Number(it.price) || 0);
+                        const specs = formatItemSpecs(it);
                         return `
-                            <div class="flex items-center justify-between gap-2 ${compact ? 'text-xs' : 'text-[13px]'}">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${cat.pill} shrink-0">
-                                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
-                                        ${cat.label}
-                                    </span>
-                                    <span class="font-mono text-[11px] text-cocoa shrink-0">x${qty}</span>
-                                    <span class="text-ink truncate">${escapeHtml(it.item || 'Untitled item')}</span>
+                            <div class="space-y-0.5">
+                                <div class="flex items-center justify-between gap-2 ${compact ? 'text-xs' : 'text-[13px]'}">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${cat.pill} shrink-0">
+                                            <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
+                                            ${cat.label}
+                                        </span>
+                                        <span class="font-mono text-[11px] text-cocoa shrink-0">x${qty}</span>
+                                        <span class="text-ink truncate">${escapeHtml(it.item || 'Untitled item')}</span>
+                                    </div>
+                                    <span class="font-mono text-[11px] font-semibold text-cocoa shrink-0">${formatPeso(sub)}</span>
                                 </div>
-                                <span class="font-mono text-[11px] font-semibold text-cocoa shrink-0">${formatPeso(sub)}</span>
+                                ${specs ? `<div class="pl-1 text-[10px] text-cocoa-light truncate">${escapeHtml(specs)}</div>` : ''}
                             </div>
                         `;
                     }).join('')}
@@ -1602,10 +1633,17 @@
             const qty = Math.max(1, Number(it.qty) || 1);
             const price = Math.max(0, Number(it.price) || 0);
             const itemName = escapeHtml(it.item || '');
+            const posterSize = it.posterSize || 'A4';
+            const posterLaminated = Boolean(it.posterLaminated);
+            const wireType = it.wireType || 'Keychain';
+            const wireSpecs = escapeHtml(it.wireSpecs || '');
+            const stickerSize = it.stickerSize || '3x3';
+            const extraStrip = Boolean(it.extraStrip);
+
             return `
                 <div data-line-id="${safeId}" class="p-3 rounded-2xl bg-dock/40 border-[1.5px] border-line-strong space-y-2">
                     <div class="flex items-center gap-2">
-                        <select class="line-category px-2.5 py-1.5 bg-paper border border-line-strong rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-ink cursor-pointer" onchange="recalculateModalTotal()">
+                        <select class="line-category px-2.5 py-1.5 bg-paper border border-line-strong rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-ink cursor-pointer" onchange="handleLineCategoryChange('${safeId}')">
                             <option value="sticker" ${it.category === 'sticker' ? 'selected' : ''}>Sticker</option>
                             <option value="poster" ${it.category === 'poster' ? 'selected' : ''}>Poster</option>
                             <option value="photobooth" ${it.category === 'photobooth' ? 'selected' : ''}>Photobooth</option>
@@ -1616,6 +1654,44 @@
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
+
+                    <!-- Category-Specific Options -->
+                    <div class="line-options-poster ${it.category === 'poster' ? 'flex' : 'hidden'} flex-wrap items-center gap-2 pt-0.5">
+                        <select class="line-poster-size px-2.5 py-1 bg-paper border border-line-strong rounded-xl text-xs font-medium text-ink focus:outline-none focus:border-ink cursor-pointer">
+                            <option value="A4" ${posterSize === 'A4' ? 'selected' : ''}>A4</option>
+                            <option value="A5" ${posterSize === 'A5' ? 'selected' : ''}>A5</option>
+                            <option value="A6" ${posterSize === 'A6' ? 'selected' : ''}>A6</option>
+                        </select>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-cocoa cursor-pointer select-none">
+                            <input type="checkbox" class="line-poster-laminated rounded border-line-strong text-ink focus:ring-0" ${posterLaminated ? 'checked' : ''}>
+                            Laminated
+                        </label>
+                    </div>
+
+                    <div class="line-options-wire ${it.category === 'fuzzy wire' ? 'flex' : 'hidden'} flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-0.5">
+                        <select class="line-wire-type px-2.5 py-1 bg-paper border border-line-strong rounded-xl text-xs font-medium text-ink focus:outline-none focus:border-ink cursor-pointer shrink-0">
+                            <option value="Keychain" ${wireType === 'Keychain' ? 'selected' : ''}>Keychain</option>
+                            <option value="Bouquet" ${wireType === 'Bouquet' ? 'selected' : ''}>Bouquet</option>
+                        </select>
+                        <input type="text" value="${wireSpecs}" placeholder="Specs (e.g., pastel blue, ribbon, 3 stalks)" class="line-wire-specs flex-1 min-w-0 px-2.5 py-1 bg-paper border border-line-strong rounded-xl text-xs text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
+                    </div>
+
+                    <div class="line-options-sticker ${it.category === 'sticker' ? 'flex' : 'hidden'} items-center gap-2 pt-0.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-cocoa-light">Size</span>
+                        <select class="line-sticker-size px-2.5 py-1 bg-paper border border-line-strong rounded-xl text-xs font-medium text-ink focus:outline-none focus:border-ink cursor-pointer">
+                            <option value="3x3" ${stickerSize === '3x3' ? 'selected' : ''}>3x3</option>
+                            <option value="4.5x4.5" ${stickerSize === '4.5x4.5' ? 'selected' : ''}>4.5x4.5</option>
+                            <option value="6x6" ${stickerSize === '6x6' ? 'selected' : ''}>6x6</option>
+                        </select>
+                    </div>
+
+                    <div class="line-options-photobooth ${it.category === 'photobooth' ? 'flex' : 'hidden'} items-center gap-2 pt-0.5">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-cocoa cursor-pointer select-none">
+                            <input type="checkbox" class="line-extra-strip rounded border-line-strong text-ink focus:ring-0" ${extraStrip ? 'checked' : ''}>
+                            Extra strip
+                        </label>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-cocoa-light mb-0.5">Qty</label>
@@ -1628,6 +1704,21 @@
                     </div>
                 </div>
             `;
+        }
+
+        function handleLineCategoryChange(lineId) {
+            const row = document.querySelector(`[data-line-id="${lineId}"]`);
+            if (!row) return;
+            const cat = row.querySelector('.line-category')?.value || 'sticker';
+            row.querySelector('.line-options-poster')?.classList.toggle('hidden', cat !== 'poster');
+            row.querySelector('.line-options-poster')?.classList.toggle('flex', cat === 'poster');
+            row.querySelector('.line-options-wire')?.classList.toggle('hidden', cat !== 'fuzzy wire');
+            row.querySelector('.line-options-wire')?.classList.toggle('flex', cat === 'fuzzy wire');
+            row.querySelector('.line-options-sticker')?.classList.toggle('hidden', cat !== 'sticker');
+            row.querySelector('.line-options-sticker')?.classList.toggle('flex', cat === 'sticker');
+            row.querySelector('.line-options-photobooth')?.classList.toggle('hidden', cat !== 'photobooth');
+            row.querySelector('.line-options-photobooth')?.classList.toggle('flex', cat === 'photobooth');
+            recalculateModalTotal();
         }
 
         function renderLineItemsBuilder(items) {
@@ -1665,7 +1756,13 @@
                 category: row.querySelector('.line-category')?.value || 'sticker',
                 item: row.querySelector('.line-item')?.value || '',
                 qty: row.querySelector('.line-qty')?.value || 1,
-                price: row.querySelector('.line-price')?.value || 0
+                price: row.querySelector('.line-price')?.value || 0,
+                posterSize: row.querySelector('.line-poster-size')?.value || 'A4',
+                posterLaminated: Boolean(row.querySelector('.line-poster-laminated')?.checked),
+                wireType: row.querySelector('.line-wire-type')?.value || 'Keychain',
+                wireSpecs: row.querySelector('.line-wire-specs')?.value || '',
+                stickerSize: row.querySelector('.line-sticker-size')?.value || '3x3',
+                extraStrip: Boolean(row.querySelector('.line-extra-strip')?.checked)
             }));
         }
 
