@@ -5,53 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>un/employed — Order Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Fredoka', 'Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        paper: 'var(--bg-paper)',
-                        surface: 'var(--bg-surface)',
+                        canvas: 'var(--bg-canvas)',
                         dock: 'var(--bg-dock)',
+                        surface: 'var(--bg-surface)',
                         ink: 'var(--text-ink)',
                         cocoa: 'var(--text-cocoa)',
                         line: 'var(--border-line)',
-                        pink: {
-                            bg: 'var(--pink-bg)',
-                            border: 'var(--pink-border)',
-                            ink: 'var(--pink-ink)',
-                        },
-                        hachi: {
-                            bg: 'var(--hachi-bg)',
-                            border: 'var(--hachi-border)',
-                            ink: 'var(--hachi-ink)',
-                        },
-                        butter: {
-                            bg: 'var(--butter-bg)',
-                            border: 'var(--butter-border)',
-                            ink: 'var(--butter-ink)',
-                        },
-                        sage: {
-                            bg: 'var(--sage-bg)',
-                            border: 'var(--sage-border)',
-                            ink: 'var(--sage-ink)',
-                        },
-                        lilac: {
-                            bg: 'var(--lilac-bg)',
-                            border: 'var(--lilac-border)',
-                            ink: 'var(--lilac-ink)',
-                        },
+                        'pink-border': 'var(--pink-border)',
+                        'pink-bg': 'var(--pink-bg)',
+                        'pink-ink': 'var(--pink-ink)',
+                        'blue-border': 'var(--blue-border)',
+                        'blue-bg': 'var(--blue-bg)',
+                        'blue-ink': 'var(--blue-ink)',
+                        'yellow-border': 'var(--yellow-border)',
+                        'yellow-bg': 'var(--yellow-bg)',
+                        'yellow-ink': 'var(--yellow-ink)',
+                        'lilac-border': 'var(--lilac-border)',
+                        'lilac-bg': 'var(--lilac-bg)',
+                        'lilac-ink': 'var(--lilac-ink)',
+                        'sage-border': 'var(--sage-border)',
+                        'sage-bg': 'var(--sage-bg)',
+                        'sage-ink': 'var(--sage-ink)',
                     }
                 }
             }
@@ -59,390 +48,213 @@
     </script>
     <style>
         :root {
-            --bg-paper: #FFFFFF;
-            --bg-surface: #FFFFFF;
+            --bg-canvas: #FAF7F5;
             --bg-dock: #ECEAE8;
+            --bg-surface: #FFFFFF;
             --text-ink: #4A3C35;
-            --text-cocoa: #7D6B62;
-            --border-line: #CFC5BE;
-            --pink-bg: #FFF5F7;
+            --text-cocoa: #7A675E;
+            --border-line: #DDD5CE;
             --pink-border: #F4B8C4;
-            --pink-ink: #9A4D63;
-            --hachi-bg: #F2F7FA;
-            --hachi-border: #8FB4C7;
-            --hachi-ink: #3D677D;
-            --butter-bg: #FFFBEB;
-            --butter-border: #F2DF9B;
-            --butter-ink: #85681B;
-            --sage-bg: #F2F8F4;
-            --sage-border: #9EC7AE;
-            --sage-ink: #376B4C;
-            --lilac-bg: #F7F3FC;
-            --lilac-border: #C8B5E6;
-            --lilac-ink: #644A8F;
+            --pink-bg: #FDF0F3;
+            --pink-ink: #A64D63;
+            --blue-border: #8FB4C7;
+            --blue-bg: #EDF5F9;
+            --blue-ink: #3B6880;
+            --yellow-border: #E8CF78;
+            --yellow-bg: #FDF8E4;
+            --yellow-ink: #8C6D18;
+            --lilac-border: #C4AEE0;
+            --lilac-bg: #F5F0FA;
+            --lilac-ink: #674B8C;
+            --sage-border: #9CC2A8;
+            --sage-bg: #EEF7F0;
+            --sage-ink: #3D6E4C;
         }
 
         html.dark {
-            --bg-paper: #1B1716;
-            --bg-surface: #241F1E;
-            --bg-dock: #2F2927;
-            --text-ink: #F5ECE6;
-            --text-cocoa: #C5B4AA;
-            --border-line: #493E3A;
-            --pink-bg: #362228;
-            --pink-border: #B86B7D;
-            --pink-ink: #F7C6D2;
-            --hachi-bg: #1E2D36;
-            --hachi-border: #5E89A1;
-            --hachi-ink: #BCE0F2;
-            --butter-bg: #332C1B;
-            --butter-border: #B89B4C;
-            --butter-ink: #F6E3A6;
-            --sage-bg: #1D2F25;
-            --sage-border: #5A8B6E;
-            --sage-ink: #BFE5CE;
-            --lilac-bg: #2B2238;
-            --lilac-border: #9579C2;
-            --lilac-ink: #E2D4F8;
-        }
-                }
-            }
-        }
-    </script>
-    <style>
-        :root {
-            --bg-paper: #FFFFFF;
-            --bg-surface: #FFFFFF;
-            --bg-dock: #ECEAE8;
-            --text-ink: #4A3C35;
-            --text-cocoa: #7D6B62;
-            --border-line: #CFC5BE;
-            --pink-bg: #FFF5F7;
-            --pink-border: #F4B8C4;
-            --pink-ink: #9A4D63;
-            --hachi-bg: #F2F7FA;
-            --hachi-border: #8FB4C7;
-            --hachi-ink: #3D677D;
-            --butter-bg: #FFFBEB;
-            --butter-border: #F2DF9B;
-            --butter-ink: #85681B;
-            --sage-bg: #F2F8F4;
-            --sage-border: #9EC7AE;
-            --sage-ink: #376B4C;
-        }
-
-        html.dark {
-            --bg-paper: #1B1716;
-            --bg-surface: #241F1E;
-            --bg-dock: #2F2927;
-            --text-ink: #F5ECE6;
-            --text-cocoa: #C5B4AA;
-            --border-line: #493E3A;
-            --pink-bg: #362228;
-            --pink-border: #B86B7D;
-            --pink-ink: #F7C6D2;
-            --hachi-bg: #1E2D36;
-            --hachi-border: #5E89A1;
-            --hachi-ink: #BCE0F2;
-            --butter-bg: #332C1B;
-            --butter-border: #B89B4C;
-            --butter-ink: #F6E3A6;
-            --sage-bg: #1D2F25;
-            --sage-border: #5A8B6E;
-            --sage-ink: #BFE5CE;
+            --bg-canvas: #1B1716;
+            --bg-dock: #262120;
+            --bg-surface: #2F2928;
+            --text-ink: #F5EFEA;
+            --text-cocoa: #C7B9B1;
+            --border-line: #473E3B;
+            --pink-border: #D98FA0;
+            --pink-bg: #3D242B;
+            --pink-ink: #F8C6D2;
+            --blue-border: #7CA5BA;
+            --blue-bg: #20333D;
+            --blue-ink: #BCE0F2;
+            --yellow-border: #D9BE68;
+            --yellow-bg: #3A321C;
+            --yellow-ink: #F7E5A6;
+            --lilac-border: #B39AD6;
+            --lilac-bg: #30253D;
+            --lilac-ink: #E2D3F7;
+            --sage-border: #86B394;
+            --sage-bg: #203326;
+            --sage-ink: #C5E8D0;
         }
 
         body {
-            background-color: var(--bg-paper);
+            background-color: var(--bg-canvas);
             color: var(--text-ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .widget-card {
             background-color: var(--bg-surface);
-            border-width: 2.5px;
-            border-style: solid;
+            border: 2.5px solid var(--border-line);
             border-radius: 24px;
-            box-shadow: 0 4px 14px rgba(74, 60, 53, 0.05);
-            transition: transform 0.16s ease, box-shadow 0.16s ease;
         }
 
-        html.dark .widget-card {
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-        }
-
-        .widget-card:hover {
-            transform: translateY(-1px);
-        }
-
-        .pill-select {
-            appearance: none;
-            -webkit-appearance: none;
+        .dock-pill {
             background-color: var(--bg-dock);
+            border: 1.5px solid var(--border-line);
+            border-radius: 24px;
+        }
+
+        select option {
+            background-color: var(--bg-surface);
             color: var(--text-ink);
-            border-color: var(--border-line);
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A3C35' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.65rem center;
-            padding-right: 1.9rem;
         }
 
-        html.dark .pill-select {
-            background-color: #352D29;
-            color: #F5EFEA;
-            border-color: #6B5B53;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F5EFEA' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-        }
-
-        html.dark .pill-select option,
-        html.dark select option {
-            background-color: #241F1E;
-            color: #F5EFEA;
-        }
-
-        html.dark input,
-        html.dark select {
-            color-scheme: dark;
-        }
-
-        html.dark input::placeholder,
-        html.dark textarea::placeholder {
-            color: #B8A69C;
-            opacity: 1;
-        }
-
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
+        .layout-phone .app-shell { max-width: 460px; }
+        .layout-ipad .app-shell { max-width: 820px; }
+        .layout-desktop .app-shell { max-width: 1220px; }
     </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-pink-bg selection:text-pink-ink">
-    <div id="app-shell" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        <!-- Top Widget Header -->
-        <header class="widget-card border-pink-border bg-pink-bg/50 px-5 py-4 sm:px-6 sm:py-5">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="flex items-center gap-3.5">
-                    <!-- Chiikawa Trio SVG Peek -->
-                    <div class="w-14 h-14 rounded-2xl bg-surface border-2 border-pink-border flex items-center justify-center shrink-0" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-12 h-12">
-                            <!-- Left ear (Hachiware blue) -->
-                            <path d="M14 26 L18 11 L28 20 Z" fill="#8FB4C7" stroke="#4A3C35" stroke-width="2.5" stroke-linejoin="round"/>
-                            <!-- Right ear (Usagi butter) -->
-                            <ellipse cx="48" cy="14" rx="5" ry="11" transform="rotate(14 48 14)" fill="#F2DF9B" stroke="#4A3C35" stroke-width="2.5"/>
-                            <!-- Face -->
-                            <ellipse cx="32" cy="36" rx="20" ry="17" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.5"/>
-                            <!-- Blush -->
-                            <ellipse cx="20" cy="39" rx="3.5" ry="2" fill="#F4B8C4"/>
-                            <ellipse cx="44" cy="39" rx="3.5" ry="2" fill="#F4B8C4"/>
-                            <!-- Eyes & smile -->
-                            <circle cx="25" cy="34" r="2.4" fill="#4A3C35"/>
-                            <circle cx="39" cy="34" r="2.4" fill="#4A3C35"/>
-                            <path d="M27 40 Q32 45 37 40" fill="none" stroke="#4A3C35" stroke-width="2.4" stroke-linecap="round"/>
-                        </svg>
+<body class="layout-desktop min-h-screen">
+    <div class="app-shell mx-auto px-4 py-6 space-y-5">
+        <!-- Header Dock -->
+        <header class="dock-pill px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <svg class="w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect x="6" y="8" width="52" height="48" rx="18" fill="var(--bg-surface)" stroke="var(--pink-border)" stroke-width="3"/>
+                    <circle cx="23" cy="31" r="3.5" fill="var(--text-ink)"/>
+                    <circle cx="41" cy="31" r="3.5" fill="var(--text-ink)"/>
+                    <ellipse cx="16" cy="36" rx="4.5" ry="2.5" fill="var(--pink-border)"/>
+                    <ellipse cx="48" cy="36" rx="4.5" ry="2.5" fill="var(--pink-border)"/>
+                    <path d="M27 38.5C29 42 35 42 37 38.5" stroke="var(--text-ink)" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">un/employed</h1>
+                        <span id="sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-line bg-surface text-cocoa">
+                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="sync-label">Connecting...</span>
+                        </span>
                     </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">un/employed</h1>
-                            <span id="sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface border border-line text-cocoa">
-                                <span id="sync-dot" class="w-2 h-2 rounded-full bg-butter-border"></span>
-                                <span id="sync-label">Connecting...</span>
-                            </span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-cocoa">Small-batch craft &amp; print order tracker</p>
-                    </div>
+                    <p class="text-xs text-cocoa">TikTok: unemployed_diy · FB: un/employed · Angela Redil</p>
                 </div>
+            </div>
 
-                <!-- Header Actions -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <!-- Layout Mode Dock -->
-                    <div class="inline-flex items-center p-1 rounded-full bg-dock border border-line" role="group" aria-label="Layout mode">
-                        <button type="button" data-layout="auto" onclick="setLayoutMode('auto')" class="layout-btn px-2.5 py-1 rounded-full text-xs font-semibold transition">Auto</button>
-                        <button type="button" data-layout="phone" onclick="setLayoutMode('phone')" class="layout-btn px-2.5 py-1 rounded-full text-xs font-semibold transition">Phone</button>
-                        <button type="button" data-layout="ipad" onclick="setLayoutMode('ipad')" class="layout-btn px-2.5 py-1 rounded-full text-xs font-semibold transition">iPad</button>
-                        <button type="button" data-layout="desktop" onclick="setLayoutMode('desktop')" class="layout-btn px-2.5 py-1 rounded-full text-xs font-semibold transition">Desktop</button>
-                    </div>
-
-                    <button type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-surface border-2 border-hachi-border text-hachi-ink hover:bg-hachi-bg transition">
-                        <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
-                        <span id="theme-label">Dark</span>
-                    </button>
-
-                    <button type="button" onclick="openModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-pink-border text-ink border-2 border-ink/15 hover:opacity-95 active:scale-[0.99] transition shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        Add Order
-                    </button>
-                </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleTheme()" class="px-3 py-2 rounded-xl border border-line bg-surface text-xs font-semibold hover:opacity-90 transition">
+                    <span id="theme-label">Dark Mode</span>
+                </button>
+                <button type="button" onclick="openModal()" class="px-4 py-2 rounded-xl font-semibold text-sm bg-pink-bg text-pink-ink border-2 border-pink-border hover:opacity-90 transition">
+                    + Add Order
+                </button>
             </div>
         </header>
 
         <!-- Summary Widgets -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div class="widget-card border-pink-border p-4">
-                <div class="text-xs font-semibold text-pink-ink">Active Orders</div>
-                <div id="stat-active" class="font-mono text-2xl font-semibold text-ink mt-1 tabular-nums">0</div>
+            <div class="widget-card p-4" style="border-color: var(--pink-border);">
+                <p class="text-xs font-semibold uppercase tracking-wider text-pink-ink">Active Orders</p>
+                <p id="stat-active" class="font-display text-3xl font-bold mt-1">0</p>
+                <p class="text-xs text-cocoa mt-0.5">Pinned stay on top</p>
             </div>
-            <div class="widget-card border-hachi-border p-4">
-                <div class="text-xs font-semibold text-hachi-ink">Total Revenue</div>
-                <div id="stat-revenue" class="font-mono text-2xl font-semibold text-ink mt-1 tabular-nums">₱0.00</div>
+            <div class="widget-card p-4" style="border-color: var(--blue-border);">
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-ink">Total Revenue</p>
+                <p id="stat-revenue" class="font-display text-3xl font-bold mt-1 font-mono">₱0.00</p>
+                <p class="text-xs text-cocoa mt-0.5">Menu auto-priced + fuzzy</p>
             </div>
-            <div class="widget-card border-butter-border p-4">
-                <div class="text-xs font-semibold text-butter-ink">Unpaid Balance</div>
-                <div id="stat-unpaid" class="font-mono text-2xl font-semibold text-ink mt-1 tabular-nums">₱0.00</div>
+            <div class="widget-card p-4" style="border-color: var(--yellow-border);">
+                <p class="text-xs font-semibold uppercase tracking-wider text-yellow-ink">Unpaid Balance</p>
+                <p id="stat-unpaid" class="font-display text-3xl font-bold mt-1 font-mono">₱0.00</p>
+                <p class="text-xs text-cocoa mt-0.5">Includes 50% DP remaining</p>
             </div>
-            <div class="widget-card border-sage-border p-4">
-                <div class="text-xs font-semibold text-sage-ink">Delivered</div>
-                <div id="stat-delivered" class="font-mono text-2xl font-semibold text-ink mt-1 tabular-nums">0</div>
+            <div class="widget-card p-4" style="border-color: var(--sage-border);">
+                <p class="text-xs font-semibold uppercase tracking-wider text-sage-ink">Delivered</p>
+                <p id="stat-delivered" class="font-display text-3xl font-bold mt-1">0</p>
+                <p class="text-xs text-cocoa mt-0.5">Completed orders</p>
             </div>
         </section>
 
         <!-- Category Earnings Breakdown -->
-        <section class="widget-card border-line p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <h2 class="font-display text-base font-bold text-ink">Earnings by Category</h2>
-                <button type="button" onclick="setCategory('all')" class="text-xs font-semibold text-cocoa hover:text-ink underline underline-offset-2">Show all</button>
-            </div>
-            <div id="category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
-        </section>
+        <section id="category-breakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></section>
 
         <!-- Filter & Search Dock -->
-        <section class="widget-card border-line p-4 space-y-3">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                <div id="category-pills" class="flex flex-wrap items-center gap-2"></div>
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <div class="relative flex-1 sm:w-64">
-                        <i data-lucide="search" class="w-4 h-4 text-cocoa absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input id="search-input" type="search" oninput="handleSearch(this.value)" placeholder="Search name, item, or source..." class="w-full pl-9 pr-3 py-2 rounded-full text-sm bg-dock/80 dark:bg-[#2E2724] border border-line dark:border-[#5D4E47] text-ink placeholder:text-cocoa focus:outline-none focus:border-hachi-border">
-                    </div>
-                    <select id="sort-select" onchange="handleSort(this.value)" class="pill-select px-3.5 py-2 rounded-full text-sm font-medium bg-dock/80 dark:bg-[#352D29] border border-line dark:border-[#6B5B53] text-ink focus:outline-none focus:border-hachi-border">
-                        <option value="due">Sort: Due Date</option>
-                        <option value="newest">Sort: Newest</option>
-                        <option value="price-high">Sort: Price (High → Low)</option>
-                        <option value="price-low">Sort: Price (Low → High)</option>
-                    </select>
-                </div>
+        <section class="dock-pill p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div id="category-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+                <input id="search-input" type="search" oninput="setSearch(this.value)" placeholder="Search name, item, or source..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl border border-line bg-surface text-sm focus:outline-none">
+                <select id="sort-select" onchange="setSort(this.value)" class="px-3 py-2 rounded-xl border border-line bg-surface text-sm font-medium focus:outline-none">
+                    <option value="due">Sort: Due Date</option>
+                    <option value="newest">Sort: Newest</option>
+                    <option value="total_desc">Sort: Highest Total</option>
+                    <option value="name">Sort: Customer A–Z</option>
+                </select>
             </div>
         </section>
 
-        <!-- Active Orders Section -->
-        <section class="space-y-3">
+        <!-- Active Orders -->
+        <section class="space-y-2.5">
             <div class="flex items-center justify-between px-1">
-                <h2 class="font-display text-lg font-bold text-ink">Active Orders <span id="active-count-badge" class="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-dock text-cocoa">0</span></h2>
+                <h2 class="font-display text-xl font-semibold flex items-center gap-2">
+                    <span>Active Orders</span>
+                    <span id="active-count-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-dock border border-line">0</span>
+                </h2>
+                <button type="button" onclick="resetFilters()" class="text-xs font-semibold text-cocoa hover:text-ink underline">Reset filters</button>
             </div>
-
-            <!-- Desktop Table View -->
-            <div id="desktop-view" class="widget-card border-line overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-line bg-dock/50 text-xs font-semibold text-cocoa">
-                                <th class="py-3 pl-5 pr-3">Status</th>
-                                <th class="py-3 px-3">Customer</th>
-                                <th class="py-3 px-3">Items &amp; Specs</th>
-                                <th class="py-3 px-3">Payment</th>
-                                <th class="py-3 px-3">Due</th>
-                                <th class="py-3 px-3 text-right">Total</th>
-                                <th class="py-3 pl-3 pr-5 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="active-table-body" class="divide-y divide-line/60 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Phone / iPad Card Grid View -->
-            <div id="card-view" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden"></div>
-
-            <!-- Empty State -->
-            <div id="empty-state" class="widget-card border-butter-border bg-butter-bg/40 p-8 text-center space-y-3 hidden">
-                <div class="w-16 h-16 mx-auto rounded-3xl bg-surface border-2 border-butter-border flex items-center justify-center" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" class="w-12 h-12">
-                        <ellipse cx="32" cy="36" rx="20" ry="16" fill="#FFFBEB" stroke="#4A3C35" stroke-width="2.5"/>
-                        <path d="M22 35 Q25 38 28 35" fill="none" stroke="#4A3C35" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M36 35 Q39 38 42 35" fill="none" stroke="#4A3C35" stroke-width="2.2" stroke-linecap="round"/>
-                        <circle cx="32" cy="41" r="2.2" fill="#F4B8C4"/>
-                    </svg>
-                </div>
-                <h3 class="font-display text-lg font-bold text-ink">No orders here yet</h3>
-                <p class="text-sm text-cocoa max-w-sm mx-auto">Add your first customer order—mix stickers, posters, photobooth strips, and fuzzy wires in one order.</p>
-                <button type="button" onclick="openModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-butter-border text-ink hover:opacity-95 transition">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    Add First Order
-                </button>
-            </div>
+            <div id="active-orders-container"></div>
         </section>
 
         <!-- Collapsible Finished Orders -->
-        <section class="space-y-3">
-            <button type="button" onclick="toggleFinished()" class="w-full widget-card border-sage-border bg-sage-bg/50 px-5 py-3.5 flex items-center justify-between text-left">
-                <span class="font-display text-base font-bold text-sage-ink flex items-center gap-2">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                    Finished Orders
-                    <span id="finished-count-badge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-surface border border-sage-border text-ink">0</span>
+        <section class="dock-pill overflow-hidden" style="border-color: var(--sage-border);">
+            <button type="button" onclick="toggleFinished()" class="w-full px-5 py-3.5 flex items-center justify-between text-left">
+                <span class="font-display text-lg font-semibold flex items-center gap-2 text-sage-ink">
+                    <span>Finished Orders</span>
+                    <span id="finished-count-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-sage-bg border border-sage-border">0</span>
                 </span>
-                <i id="finished-chevron" data-lucide="chevron-down" class="w-4 h-4 text-sage-ink transition-transform"></i>
+                <span id="finished-chevron" class="text-sm font-semibold text-cocoa">Show</span>
             </button>
-            <div id="finished-container" class="space-y-3 hidden">
-                <div id="finished-table-wrap" class="widget-card border-line overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <tbody id="finished-table-body" class="divide-y divide-line/60 text-sm"></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div id="finished-card-view" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden"></div>
-            </div>
+            <div id="finished-orders-container" class="hidden px-4 pb-4"></div>
         </section>
-
-        <!-- Footer -->
-        <footer class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cocoa px-2 pt-2">
-            <span>un/employed · Synced with Supabase + localStorage cache</span>
-            <button type="button" onclick="openClearConfirm()" class="text-pink-ink hover:underline font-medium">Clear local/cloud orders</button>
-        </footer>
     </div>
 
     <!-- Add / Edit Order Modal -->
-    <div id="order-modal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4" onclick="handleModalBackdrop(event)">
-        <div class="widget-card border-pink-border w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between">
-                <h2 id="modal-title" class="font-display text-xl font-bold text-ink">Add Order</h2>
-                <button type="button" onclick="closeModal()" aria-label="Close modal" class="p-2 rounded-full bg-dock text-ink hover:opacity-80">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+    <div id="order-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="widget-card w-full max-w-2xl p-5 sm:p-6 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+                <h3 id="modal-title" class="font-display text-xl font-bold">New Order</h3>
+                <button type="button" onclick="closeModal()" class="px-2.5 py-1 rounded-lg border border-line text-sm font-semibold hover:bg-dock">Close</button>
             </div>
 
-            <form id="order-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <form id="order-form" onsubmit="saveOrder(event)" class="space-y-4">
                 <input type="hidden" id="field-id">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-cocoa mb-1">Customer Name *</label>
-                        <input id="field-name" type="text" required placeholder="e.g. Miah" class="w-full px-3.5 py-2 rounded-2xl text-sm bg-dock/60 border border-line text-ink focus:outline-none focus:border-pink-border">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cocoa mb-1">Customer Name</label>
+                        <input id="field-name" type="text" required placeholder="e.g. Cutie" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-cocoa mb-1">Advertised by</label>
-                        <input id="field-advertised" type="text" placeholder="TikTok, IG Reel, Friend..." class="w-full px-3.5 py-2 rounded-2xl text-sm bg-dock/60 border border-line text-ink focus:outline-none focus:border-hachi-border">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cocoa mb-1">Advertised By</label>
+                        <input id="field-advertised" type="text" placeholder="Optional source" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cocoa mb-1">Due Date</label>
+                        <input id="field-due" type="date" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm focus:outline-none">
                     </div>
                 </div>
 
-                <!-- Multi-Item Builder -->
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-cocoa">Order Items (mix &amp; match categories)</label>
-                        <button type="button" onclick="addItemRow()" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-hachi-bg border border-hachi-border text-hachi-ink hover:opacity-90">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            Add Item
-                        </button>
-                    </div>
-                    <div id="items-builder" class="space-y-3"></div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-cocoa mb-1">Due Date</label>
-                        <input id="field-due" type="date" class="w-full px-3.5 py-2 rounded-2xl text-sm bg-dock/60 border border-line text-ink focus:outline-none focus:border-hachi-border">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-cocoa mb-1">Status</label>
-                        <select id="field-status" class="pill-select w-full px-3.5 py-2 rounded-2xl text-sm bg-dock/60 border border-line text-ink focus:outline-none focus:border-hachi-border">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cocoa mb-1">Status</label>
+                        <select id="field-status" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm focus:outline-none">
                             <option value="not_started">Not Started</option>
                             <option value="almost_done">Almost Done</option>
                             <option value="to_be_delivered">To Be Delivered</option>
@@ -450,93 +262,187 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-cocoa mb-1">Payment</label>
-                        <select id="field-payment" onchange="syncPaymentInputVisibility()" class="pill-select w-full px-3.5 py-2 rounded-2xl text-sm bg-dock/60 border border-line text-ink focus:outline-none focus:border-hachi-border">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cocoa mb-1">Payment</label>
+                        <select id="field-payment" onchange="updatePaymentBalancePreview()" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm focus:outline-none">
                             <option value="unpaid">Unpaid</option>
                             <option value="downpayment">50% DP</option>
                             <option value="paid">Paid</option>
                         </select>
                     </div>
-                </div>
-
-                <div id="downpayment-box" class="hidden p-3.5 rounded-2xl bg-butter-bg border border-butter-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex-1">
-                        <label class="block text-xs font-semibold text-butter-ink mb-1">Amount Paid (₱)</label>
-                        <input id="field-amount-paid" type="number" min="0" step="0.01" oninput="updateModalTotals()" class="w-full px-3 py-1.5 rounded-xl text-sm font-mono bg-surface border border-butter-border text-ink">
-                    </div>
-                    <div class="text-right text-xs text-butter-ink">
-                        <div>Remaining Balance</div>
-                        <div id="modal-balance" class="font-mono text-base font-bold text-ink tabular-nums">₱0.00</div>
+                    <div class="flex items-end pb-1">
+                        <label class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+                            <input id="field-pinned" type="checkbox" class="rounded border-line">
+                            <span>Pin to top</span>
+                        </label>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between pt-2 border-t border-line">
-                    <div class="text-sm">
-                        <span class="text-cocoa">Order Total:</span>
-                        <span id="modal-total" class="font-mono text-lg font-bold text-ink ml-1 tabular-nums">₱0.00</span>
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-cocoa">Items &amp; Specs</label>
+                        <button type="button" onclick="addItemRow()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-line bg-dock hover:opacity-90">+ Add Item</button>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-sm font-semibold bg-dock text-ink">Cancel</button>
-                        <button type="submit" class="px-5 py-2 rounded-full text-sm font-bold bg-pink-border text-ink hover:opacity-95">Save Order</button>
+                    <div id="items-builder" class="space-y-2.5"></div>
+                </div>
+
+                <div class="dock-pill p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs text-cocoa">
+                        Remaining balance: <span id="modal-balance-preview" class="font-mono font-semibold text-ink">₱0.00</span>
                     </div>
+                    <div class="text-right">
+                        <span class="text-xs text-cocoa mr-2">Order Total</span>
+                        <span id="modal-total-preview" class="font-display text-xl font-bold font-mono">₱0.00</span>
+                    </div>
+                </div>
+
+                <div id="form-error" class="hidden text-xs font-semibold text-pink-ink bg-pink-bg border border-pink-border rounded-xl px-3 py-2"></div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-line text-sm font-semibold hover:bg-dock">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl font-semibold text-sm bg-pink-bg text-pink-ink border-2 border-pink-border hover:opacity-90">Save Order</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- Delete / Clear Message Modal -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4" onclick="closeConfirmModal()">
-        <div class="widget-card border-butter-border w-full max-w-sm p-5 space-y-4 text-center" onclick="event.stopPropagation()">
-            <h3 id="confirm-title" class="font-display text-lg font-bold text-ink">Delete order?</h3>
-            <p id="confirm-message" class="text-sm text-cocoa">This action cannot be undone.</p>
-            <div class="flex items-center justify-center gap-2">
-                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-full text-sm font-semibold bg-dock text-ink">Cancel</button>
-                <button type="button" id="confirm-action-btn" class="px-4 py-2 rounded-full text-sm font-bold bg-pink-border text-ink">Confirm</button>
-            </div>
         </div>
     </div>
 
     <script>
         const SUPABASE_URL = 'https://uzfpxivosfshkqdtykey.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_f7-LQJ_2hkW-iZsZuAIhIA_4inQvBma';
-        const SUPABASE_TABLE = 'orders';
         const STORAGE_KEY = 'unemployed_orders_v2';
-        const THEME_KEY = 'unemployed_theme_v1';
-        const LAYOUT_KEY = 'unemployed_layout_v1';
+        const PREFS_KEY = 'unemployed_prefs_v1';
 
         const CATEGORIES = {
-            sticker: { label: 'Sticker', dot: '#F4B8C4', pillClass: 'bg-pink-bg border-pink-border text-pink-ink', widgetBorder: 'border-pink-border' },
-            poster: { label: 'Poster', dot: '#8FB4C7', pillClass: 'bg-hachi-bg border-hachi-border text-hachi-ink', widgetBorder: 'border-hachi-border' },
-            photobooth: { label: 'Photobooth', dot: '#F2DF9B', pillClass: 'bg-butter-bg border-butter-border text-butter-ink', widgetBorder: 'border-butter-border' },
-            'fuzzy wire': { label: 'Fuzzy Wire', dot: '#9EC7AE', pillClass: 'bg-sage-bg border-sage-border text-sage-ink', widgetBorder: 'border-sage-border' },
-            pin: { label: 'Pins', dot: '#C8B5E6', pillClass: 'bg-lilac-bg border-lilac-border text-lilac-ink', widgetBorder: 'border-lilac-border' },
+            sticker: { label: 'Sticker', border: 'var(--yellow-border)', bg: 'var(--yellow-bg)', ink: 'var(--yellow-ink)' },
+            poster: { label: 'Poster', border: 'var(--pink-border)', bg: 'var(--pink-bg)', ink: 'var(--pink-ink)' },
+            photobooth: { label: 'Photobooth', border: 'var(--blue-border)', bg: 'var(--blue-bg)', ink: 'var(--blue-ink)' },
+            'fuzzy wire': { label: 'Fuzzy Wire', border: 'var(--sage-border)', bg: 'var(--sage-bg)', ink: 'var(--sage-ink)' },
+            pin: { label: 'Pin', border: 'var(--lilac-border)', bg: 'var(--lilac-bg)', ink: 'var(--lilac-ink)' },
+        };
+
+        const MENU_PRICES = {
+            poster: {
+                A4: { laminated: 130, non_laminated: 80 },
+                A5: { laminated: 90, non_laminated: 40 },
+                A6: { laminated: 70, non_laminated: 20 },
+            },
+            sticker: { '3x3': 5, '4.5x4.5': 5, '6x6': 5 },
+            photobooth: { base: 50, extraStrip: 25 },
+            'fuzzy wire': { keychainDefault: 30 },
+            pin: { '5.5cm': 35 },
+        };
+
+        const STATUS_LABELS = {
+            not_started: 'Not Started',
+            almost_done: 'Almost Done',
+            to_be_delivered: 'To Be Delivered',
+            delivered: 'Delivered',
+        };
+
+        const PAYMENT_LABELS = {
+            unpaid: 'Unpaid',
+            downpayment: '50% DP',
+            paid: 'Paid',
         };
 
         let supabaseClient = null;
         let orders = [];
+        let draftItems = [];
         let activeCategory = 'all';
         let searchQuery = '';
         let sortMode = 'due';
-        let layoutMode = localStorage.getItem(LAYOUT_KEY) || 'auto';
+        let layoutMode = 'desktop';
         let showFinished = false;
-        let confirmCallback = null;
-        let draftItems = [];
+
+        function formatPeso(n) {
+            return '₱' + (Number(n) || 0).toFixed(2);
+        }
 
         function escapeHtml(str) {
-            return String(str || '')
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
         }
 
-        function formatPeso(amount) {
-            const num = Number(amount) || 0;
-            return '₱' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/'/g, '&#39;');
         }
 
-        function isValidUuid(id) {
-            return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(id || ''));
+        function normalizeSpecs(category, specs = {}) {
+            if (category === 'poster') {
+                return {
+                    size: specs.size || 'A4',
+                    laminated: Boolean(specs.laminated),
+                };
+            }
+            if (category === 'sticker') {
+                return { size: specs.size || '3x3' };
+            }
+            if (category === 'photobooth') {
+                return { extraStrip: Boolean(specs.extraStrip) };
+            }
+            if (category === 'pin') {
+                return { size: specs.size || '5.5cm', notes: specs.notes || '' };
+            }
+            return {
+                type: specs.type || 'Keychain',
+                notes: specs.notes || '',
+            };
+        }
+
+        function computeMenuPrice(category, specs = {}) {
+            const s = normalizeSpecs(category, specs);
+            if (category === 'poster') {
+                const tier = MENU_PRICES.poster[s.size] || MENU_PRICES.poster.A4;
+                return s.laminated ? tier.laminated : tier.non_laminated;
+            }
+            if (category === 'sticker') {
+                return MENU_PRICES.sticker[s.size] ?? 5;
+            }
+            if (category === 'photobooth') {
+                return MENU_PRICES.photobooth.base + (s.extraStrip ? MENU_PRICES.photobooth.extraStrip : 0);
+            }
+            if (category === 'pin') {
+                return MENU_PRICES.pin['5.5cm'];
+            }
+            return 0;
+        }
+
+        function formatItemSpecs(item) {
+            const s = normalizeSpecs(item.category, item.specs);
+            if (item.category === 'poster') {
+                return `${s.size} · ${s.laminated ? 'Laminated' : 'Not laminated'}`;
+            }
+            if (item.category === 'sticker') {
+                return `${s.size}cm`;
+            }
+            if (item.category === 'photobooth') {
+                return s.extraStrip ? '1 strip + Extra strip' : '1 strip (3-4 pics)';
+            }
+            if (item.category === 'pin') {
+                return s.notes ? `5.5cm pin · ${s.notes}` : '5.5cm pin';
+            }
+            return s.notes ? `${s.type} · ${s.notes}` : s.type;
+        }
+
+        function getOrderTotal(order) {
+            const items = Array.isArray(order.items) && order.items.length ? order.items : [];
+            if (!items.length) return Number(order.price) || 0;
+            return items.reduce((sum, it) => {
+                const unit = it.category === 'fuzzy wire'
+                    ? (Number(it.price) || 0)
+                    : computeMenuPrice(it.category, it.specs);
+                const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+                return sum + unit * qty;
+            }, 0);
+        }
+
+        function getRemainingBalance(order) {
+            const total = getOrderTotal(order);
+            if (order.paymentStatus === 'paid') return 0;
+            if (order.paymentStatus === 'downpayment') return Math.max(0, total * 0.5);
+            return total;
         }
 
         function setSyncStatus(state, label) {
@@ -545,950 +451,838 @@
             if (!dot || !text) return;
             text.textContent = label;
             dot.className = 'w-2 h-2 rounded-full ' + (
-                state === 'synced' ? 'bg-sage-border' :
-                state === 'syncing' ? 'bg-butter-border animate-pulse' :
-                'bg-pink-border'
+                state === 'ok' ? 'bg-emerald-500' :
+                state === 'busy' ? 'bg-amber-400 animate-pulse' :
+                'bg-rose-400'
             );
         }
 
-        function normalizeOrderStatus(status) {
-            const map = {
-                not_started: 'not_started',
-                'not started': 'not_started',
-                almost_done: 'almost_done',
-                'almost done': 'almost_done',
-                to_be_delivered: 'to_be_delivered',
-                'to be delivered': 'to_be_delivered',
-                delivered: 'delivered',
-            };
-            return map[String(status || '').toLowerCase()] || 'not_started';
-        }
-
-        function normalizeSpecs(category, specs) {
-            const s = specs && typeof specs === 'object' ? specs : {};
-            if (category === 'poster') {
-                return {
-                    size: ['A4', 'A5', 'A6'].includes(s.size) ? s.size : 'A4',
-                    laminated: Boolean(s.laminated),
-                };
-            }
-            if (category === 'fuzzy wire') {
-                return {
-                    type: ['Keychain', 'Bouquet'].includes(s.type) ? s.type : 'Keychain',
-                    notes: String(s.notes || '').trim(),
-                };
-            }
-            if (category === 'sticker') {
-                return {
-                    size: ['3x3', '4.5x4.5', '6x6'].includes(s.size) ? s.size : '3x3',
-                };
-            }
-            if (category === 'photobooth') {
-                return {
-                    extraStrip: Boolean(s.extraStrip),
-                };
-            }
-            if (category === 'pin') {
-                return {
-                    backing: ['Pinback', 'Acrylic', 'Enamel'].includes(s.backing) ? s.backing : 'Pinback',
-                    notes: String(s.notes || '').trim(),
-                };
-            }
-            return {};
-        }
-
-        function normalizeItems(items, fallbackOrder, fallbackCategory, fallbackPrice) {
-            if (Array.isArray(items) && items.length > 0) {
-                return items.map((it, idx) => {
-                    const cat = CATEGORIES[it.category] ? it.category : 'sticker';
-                    return {
-                        id: it.id || `item-${idx}-${Date.now()}`,
-                        category: cat,
-                        item: String(it.item || it.name || CATEGORIES[cat].label).trim(),
-                        qty: Math.max(1, parseInt(it.qty, 10) || 1),
-                        price: Math.max(0, Number(it.price) || 0),
-                        specs: normalizeSpecs(cat, it.specs),
-                    };
-                });
-            }
-            const cat = CATEGORIES[fallbackCategory] ? fallbackCategory : 'sticker';
-            return [{
-                id: `item-legacy-${Date.now()}`,
-                category: cat,
-                item: String(fallbackOrder || CATEGORIES[cat].label).trim(),
-                qty: 1,
-                price: Math.max(0, Number(fallbackPrice) || 0),
-                specs: normalizeSpecs(cat, {}),
-            }];
-        }
-
-        function getOrderTotal(items) {
-            return items.reduce((sum, it) => sum + (Math.max(1, Number(it.qty) || 1) * (Number(it.price) || 0)), 0);
-        }
-
-        function getRemainingBalance(order) {
-            const total = Number(order.price) || 0;
-            if (order.paymentStatus === 'paid') return 0;
-            if (order.paymentStatus === 'downpayment') return Math.max(0, total - (Number(order.amountPaid) || 0));
-            return total;
-        }
-
-        function normalizeOrder(raw) {
-            const status = normalizeOrderStatus(raw.status);
-            const items = normalizeItems(raw.items, raw.order, raw.category, raw.price);
-            const price = getOrderTotal(items);
-            const paymentStatus = ['unpaid', 'downpayment', 'paid'].includes(raw.paymentStatus)
-                ? raw.paymentStatus
-                : (status === 'delivered' ? 'paid' : 'unpaid');
-            let amountPaid = Math.max(0, Number(raw.amountPaid) || 0);
-            if (paymentStatus === 'paid') amountPaid = price;
-            if (paymentStatus === 'unpaid') amountPaid = 0;
-
-            return {
-                id: String(raw.id || crypto.randomUUID()),
-                name: String(raw.name || '').trim(),
-                order: items.length > 1 ? items.map(i => `${i.item} (x${i.qty})`).join(', ') : (items[0]?.item || ''),
-                category: items[0]?.category || 'sticker',
-                items,
-                price,
-                dueDate: raw.dueDate || new Date().toISOString().split('T')[0],
-                advertisedBy: String(raw.advertisedBy || '').trim(),
-                pinned: Boolean(raw.pinned),
-                status,
-                paymentStatus,
-                amountPaid: Math.min(amountPaid, price),
-                createdAt: Number(raw.createdAt) || Date.now(),
-            };
-        }
-
-        function fromDbRow(row) {
-            return normalizeOrder({
-                id: row.id,
-                name: row.customer_name,
-                order: row.item_name,
-                category: row.category,
-                items: row.items,
-                price: row.price,
-                dueDate: row.due_date || '',
-                advertisedBy: row.advertised_by || '',
-                pinned: Boolean(row.pinned),
-                status: row.status,
-                paymentStatus: row.payment_status,
-                amountPaid: row.amount_paid,
-                createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
-            });
-        }
-
-        function toDbRow(item) {
-            const items = normalizeItems(item.items, item.order, item.category, item.price);
-            const totalPrice = getOrderTotal(items);
-            const primary = items[0] || { item: '', category: 'sticker', price: 0 };
-            return {
-                customer_name: item.name,
-                item_name: items.length > 1 ? items.map(i => `${i.item} (x${i.qty})`).join(', ') : primary.item,
-                category: primary.category,
-                items,
-                price: totalPrice,
-                due_date: item.dueDate || null,
-                pinned: Boolean(item.pinned),
-                status: item.status,
-                payment_status: item.paymentStatus,
-                amount_paid: Number(item.amountPaid) || 0,
-                advertised_by: item.advertisedBy || null,
-            };
-        }
-
-        function saveOrders() {
+        function saveLocalCache() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-            } catch (err) {
-                console.error('Failed to cache orders locally:', err);
+            } catch (_) {}
+        }
+
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.map(mapFromLocal) : [];
+            } catch (_) {
+                return [];
             }
         }
 
-        function loadLocalOrders() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-                if (Array.isArray(raw)) {
-                    orders = raw.map(normalizeOrder);
-                }
-            } catch (err) {
-                orders = [];
-            }
+        function mapFromLocal(row) {
+            const fallbackStatus = STATUS_LABELS[row.status] ? row.status : 'not_started';
+            const items = Array.isArray(row.items) && row.items.length
+                ? row.items.map(it => ({
+                    id: it.id || crypto.randomUUID(),
+                    category: CATEGORIES[it.category] ? it.category : 'sticker',
+                    item: it.item || row.order || 'Item',
+                    qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                    price: Number(it.price) || 0,
+                    status: STATUS_LABELS[it.status] ? it.status : fallbackStatus,
+                    specs: normalizeSpecs(it.category || 'sticker', it.specs),
+                }))
+                : [{
+                    id: crypto.randomUUID(),
+                    category: CATEGORIES[row.category] ? row.category : 'sticker',
+                    item: row.order || 'Item',
+                    qty: 1,
+                    price: Number(row.price) || 0,
+                    status: fallbackStatus,
+                    specs: normalizeSpecs(row.category || 'sticker', {}),
+                }];
+
+            const derivedStatus = deriveOrderStatus(items, fallbackStatus);
+
+            return {
+                id: row.id || crypto.randomUUID(),
+                name: row.name || row.customer_name || 'Customer',
+                advertisedBy: row.advertisedBy ?? row.advertised_by ?? '',
+                dueDate: row.dueDate ?? row.due_date ?? '',
+                status: derivedStatus,
+                paymentStatus: PAYMENT_LABELS[row.paymentStatus ?? row.payment_status] ? (row.paymentStatus ?? row.payment_status) : 'unpaid',
+                pinned: Boolean(row.pinned),
+                items,
+                createdAt: row.createdAt || row.created_at || new Date().toISOString(),
+            };
+        }
+
+        function deriveOrderStatus(items, fallback = 'not_started') {
+            if (!Array.isArray(items) || !items.length) return fallback;
+            const statuses = items.map(i => i.status || 'not_started');
+            if (statuses.every(s => s === 'delivered')) return 'delivered';
+            if (statuses.some(s => s === 'to_be_delivered')) return 'to_be_delivered';
+            if (statuses.some(s => s === 'almost_done' || s === 'delivered')) return 'almost_done';
+            return 'not_started';
+        }
+
+        function mapToSupabasePayload(order) {
+            const total = getOrderTotal(order);
+            const first = order.items[0] || { category: 'sticker', item: 'Item' };
+            return {
+                id: order.id,
+                customer_name: order.name,
+                item_name: order.items.map(i => i.item).filter(Boolean).join(', ') || first.item,
+                category: first.category,
+                items: order.items,
+                price: total,
+                due_date: order.dueDate || null,
+                pinned: Boolean(order.pinned),
+                status: order.status,
+                payment_status: order.paymentStatus,
+                amount_paid: order.paymentStatus === 'paid' ? total : order.paymentStatus === 'downpayment' ? total * 0.5 : 0,
+                advertised_by: order.advertisedBy || null,
+            };
         }
 
         async function initSupabase() {
+            orders = loadLocalCache();
+            renderAll();
+
             if (!window.supabase || !SUPABASE_URL || !SUPABASE_KEY) {
-                setSyncStatus('offline', 'Offline');
+                setSyncStatus('offline', 'Local only');
                 return;
             }
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-            setSyncStatus('syncing', 'Syncing...');
+
             try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                setSyncStatus('busy', 'Syncing...');
                 const { data, error } = await supabaseClient
-                    .from(SUPABASE_TABLE)
+                    .from('orders')
                     .select('*')
                     .order('created_at', { ascending: false });
-                if (error) throw error;
-                orders = (data || []).map(fromDbRow);
-                saveOrders();
-                renderAll();
-                setSyncStatus('synced', 'Synced');
-            } catch (err) {
-                console.error('Supabase initial fetch failed:', err);
-                setSyncStatus('offline', 'Offline');
-            }
 
-            supabaseClient
-                .channel('orders-realtime')
-                .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_TABLE }, payload => {
-                    if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-                        const incoming = fromDbRow(payload.new);
-                        const idx = orders.findIndex(o => o.id === incoming.id);
-                        if (idx === -1) orders.unshift(incoming);
-                        else orders[idx] = incoming;
-                    } else if (payload.eventType === 'DELETE') {
-                        orders = orders.filter(o => o.id !== payload.old.id);
-                    }
-                    saveOrders();
+                if (error) throw error;
+                if (Array.isArray(data)) {
+                    orders = data.map(row => mapFromLocal({
+                        id: row.id,
+                        customer_name: row.customer_name,
+                        order: row.item_name,
+                        category: row.category,
+                        items: row.items,
+                        price: row.price,
+                        due_date: row.due_date,
+                        pinned: row.pinned,
+                        status: row.status,
+                        payment_status: row.payment_status,
+                        advertised_by: row.advertised_by,
+                        created_at: row.created_at,
+                    }));
+                    saveLocalCache();
                     renderAll();
-                    setSyncStatus('synced', 'Synced');
-                })
-                .subscribe();
+                }
+                setSyncStatus('ok', 'Synced');
+
+                supabaseClient
+                    .channel('orders-realtime')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => {
+                        const { data: fresh } = await supabaseClient
+                            .from('orders')
+                            .select('*')
+                            .order('created_at', { ascending: false });
+                        if (Array.isArray(fresh)) {
+                            orders = fresh.map(row => mapFromLocal({
+                                id: row.id,
+                                customer_name: row.customer_name,
+                                order: row.item_name,
+                                category: row.category,
+                                items: row.items,
+                                price: row.price,
+                                due_date: row.due_date,
+                                pinned: row.pinned,
+                                status: row.status,
+                                payment_status: row.payment_status,
+                                advertised_by: row.advertised_by,
+                                created_at: row.created_at,
+                            }));
+                            saveLocalCache();
+                            renderAll();
+                        }
+                    })
+                    .subscribe();
+            } catch (_) {
+                setSyncStatus('offline', 'Offline cache');
+            }
         }
 
-        function applyThemeUI() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const icon = document.getElementById('theme-icon');
-            const label = document.getElementById('theme-label');
-            if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-            if (label) label.textContent = isDark ? 'Light' : 'Dark';
-            lucide.createIcons();
+        async function upsertOrderCloud(order) {
+            saveLocalCache();
+            if (!supabaseClient) return;
+            setSyncStatus('busy', 'Saving...');
+            try {
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .upsert(mapToSupabasePayload(order), { onConflict: 'id' });
+                if (error) throw error;
+                setSyncStatus('ok', 'Synced');
+            } catch (_) {
+                setSyncStatus('offline', 'Offline cache');
+            }
+        }
+
+        async function deleteOrderCloud(id) {
+            orders = orders.filter(o => o.id !== id);
+            saveLocalCache();
+            renderAll();
+            if (!supabaseClient) return;
+            setSyncStatus('busy', 'Deleting...');
+            try {
+                const { error } = await supabaseClient.from('orders').delete().eq('id', id);
+                if (error) throw error;
+                setSyncStatus('ok', 'Synced');
+            } catch (_) {
+                setSyncStatus('offline', 'Offline cache');
+            }
+        }
+
+        function setLayout(mode) {
+            layoutMode = mode;
+            document.body.className = `layout-${mode} min-h-screen`;
+            savePrefs();
+            renderAll();
+        }
+
+        function detectAutoLayout() {
+            const w = window.innerWidth;
+            if (w < 640) return 'phone';
+            if (w < 1024) return 'ipad';
+            return 'desktop';
+        }
+
+        function syncAutoLayout() {
+            const next = detectAutoLayout();
+            if (next !== layoutMode) {
+                layoutMode = next;
+                document.body.className = `layout-${layoutMode} min-h-screen`;
+                renderOrders();
+            } else {
+                document.body.className = `layout-${layoutMode} min-h-screen`;
+            }
         }
 
         function toggleTheme() {
-            const nextDark = !document.documentElement.classList.contains('dark');
-            document.documentElement.classList.toggle('dark', nextDark);
-            localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light');
-            applyThemeUI();
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            savePrefs();
         }
 
-        function setLayoutMode(mode) {
-            layoutMode = mode;
-            localStorage.setItem(LAYOUT_KEY, mode);
-            applyLayoutUI();
+        function savePrefs() {
+            try {
+                localStorage.setItem(PREFS_KEY, JSON.stringify({
+                    dark: document.documentElement.classList.contains('dark'),
+                }));
+            } catch (_) {}
         }
 
-        function applyLayoutUI() {
-            document.querySelectorAll('.layout-btn').forEach(btn => {
-                const active = btn.dataset.layout === layoutMode;
-                btn.className = `layout-btn px-2.5 py-1 rounded-full text-xs font-semibold transition ${
-                    active ? 'bg-surface text-ink shadow-sm' : 'text-cocoa hover:text-ink'
-                }`;
-            });
+        function loadPrefs() {
+            try {
+                const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+                if (prefs.dark) {
+                    document.documentElement.classList.add('dark');
+                    document.getElementById('theme-label').textContent = 'Light Mode';
+                }
+            } catch (_) {}
+            layoutMode = detectAutoLayout();
+            document.body.className = `layout-${layoutMode} min-h-screen`;
+        }
 
-            const desktopView = document.getElementById('desktop-view');
-            const cardView = document.getElementById('card-view');
-            const finishedTableWrap = document.getElementById('finished-table-wrap');
-            const finishedCardView = document.getElementById('finished-card-view');
-            const shell = document.getElementById('app-shell');
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            savePrefs();
+        }
 
-            shell.classList.remove('max-w-md', 'max-w-3xl', 'max-w-6xl');
-            let useCards = window.innerWidth < 768;
+        function savePrefs() {
+            try {
+                localStorage.setItem(PREFS_KEY, JSON.stringify({
+                    dark: document.documentElement.classList.contains('dark'),
+                    layout: layoutMode,
+                }));
+            } catch (_) {}
+        }
 
-            if (layoutMode === 'phone') {
-                shell.classList.add('max-w-md');
-                useCards = true;
-            } else if (layoutMode === 'ipad') {
-                shell.classList.add('max-w-3xl');
-                useCards = true;
-            } else if (layoutMode === 'desktop') {
-                shell.classList.add('max-w-6xl');
-                useCards = false;
-            } else {
-                shell.classList.add('max-w-6xl');
-            }
-
-            desktopView.classList.toggle('hidden', useCards);
-            cardView.classList.toggle('hidden', !useCards);
-            finishedTableWrap.classList.toggle('hidden', useCards);
-            finishedCardView.classList.toggle('hidden', !useCards);
+        function loadPrefs() {
+            try {
+                const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+                if (prefs.dark) {
+                    document.documentElement.classList.add('dark');
+                    document.getElementById('theme-label').textContent = 'Light Mode';
+                }
+                if (prefs.layout) layoutMode = prefs.layout;
+            } catch (_) {}
+            setLayout(layoutMode);
         }
 
         function setCategory(cat) {
             activeCategory = cat;
-            renderCategoryPills();
             renderAll();
         }
 
-        function handleSearch(val) {
-            searchQuery = val;
-            renderAll();
+        function setSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderOrders();
         }
 
-        function handleSort(val) {
+        function setSort(val) {
             sortMode = val;
+            renderOrders();
+        }
+
+        function resetFilters() {
+            activeCategory = 'all';
+            searchQuery = '';
+            sortMode = 'due';
+            document.getElementById('search-input').value = '';
+            document.getElementById('sort-select').value = 'due';
             renderAll();
         }
 
         function toggleFinished() {
             showFinished = !showFinished;
-            document.getElementById('finished-container').classList.toggle('hidden', !showFinished);
-            document.getElementById('finished-chevron').style.transform = showFinished ? 'rotate(180deg)' : '';
+            document.getElementById('finished-orders-container').classList.toggle('hidden', !showFinished);
+            document.getElementById('finished-chevron').textContent = showFinished ? 'Hide' : 'Show';
         }
 
-        function formatItemSpecs(item) {
-            const cat = item.category;
-            const s = normalizeSpecs(cat, item.specs);
-            if (cat === 'poster') return `${s.size} · ${s.laminated ? 'Laminated' : 'Not laminated'}`;
-            if (cat === 'fuzzy wire') return `${s.type}${s.notes ? ` · ${s.notes}` : ''}`;
-            if (cat === 'sticker') return `${s.size}`;
-            if (cat === 'photobooth') return s.extraStrip ? 'Extra strip' : 'Standard strip';
-            if (cat === 'pin') return `${s.backing}${s.notes ? ` · ${s.notes}` : ''}`;
-            return '';
+        async function quickStatus(id, status) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            order.items = (order.items || []).map(it => ({ ...it, status }));
+            order.status = deriveOrderStatus(order.items, status);
+            renderAll();
+            await upsertOrderCloud(order);
         }
 
-        function buildItemsHtml(order) {
-            const items = normalizeItems(order.items, order.order, order.category, order.price);
-            return `<div class="space-y-1.5">${items.map(it => {
-                const cat = CATEGORIES[it.category] || CATEGORIES.sticker;
-                const specs = formatItemSpecs(it);
-                return `
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span class="px-2 py-0.5 rounded-full border font-semibold ${cat.pillClass}">${cat.label}</span>
-                        <span class="font-medium text-ink">${escapeHtml(it.item)}</span>
-                        <span class="font-mono text-cocoa">x${it.qty}</span>
-                        ${specs ? `<span class="text-cocoa">(${escapeHtml(specs)})</span>` : ''}
-                    </div>
-                `;
-            }).join('')}</div>`;
+        async function quickItemStatus(orderId, itemId, status) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.items = (order.items || []).map(it => it.id === itemId ? { ...it, status } : it);
+            order.status = deriveOrderStatus(order.items, order.status);
+            renderAll();
+            await upsertOrderCloud(order);
         }
 
-        function buildStatusSelect(order) {
-            return `
-                <select onchange="updateOrderStatus('${order.id}', this.value)" class="pill-select px-3 py-1 rounded-full text-xs font-semibold border border-line dark:border-[#6B5B53] bg-dock/80 dark:bg-[#352D29] text-ink focus:outline-none focus:border-hachi-border">
-                    <option value="not_started" ${order.status === 'not_started' ? 'selected' : ''}>Not Started</option>
-                    <option value="almost_done" ${order.status === 'almost_done' ? 'selected' : ''}>Almost Done</option>
-                    <option value="to_be_delivered" ${order.status === 'to_be_delivered' ? 'selected' : ''}>To Be Delivered</option>
-                    <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
-                </select>
-            `;
+        async function quickPayment(id, paymentStatus) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            order.paymentStatus = paymentStatus;
+            renderAll();
+            await upsertOrderCloud(order);
         }
 
-        function buildPaymentSelect(order) {
-            const bal = getRemainingBalance(order);
-            return `
-                <div class="space-y-1">
-                    <select onchange="updatePaymentStatus('${order.id}', this.value)" class="pill-select px-3 py-1 rounded-full text-xs font-semibold border border-line dark:border-[#6B5B53] bg-dock/80 dark:bg-[#352D29] text-ink focus:outline-none focus:border-hachi-border">
-                        <option value="unpaid" ${order.paymentStatus === 'unpaid' ? 'selected' : ''}>Unpaid</option>
-                        <option value="downpayment" ${order.paymentStatus === 'downpayment' ? 'selected' : ''}>50% DP</option>
-                        <option value="paid" ${order.paymentStatus === 'paid' ? 'selected' : ''}>Paid</option>
-                    </select>
-                    ${bal > 0 ? `<div class="text-[11px] font-mono text-butter-ink tabular-nums">${formatPeso(bal)} left</div>` : ''}
-                </div>
-            `;
+        async function togglePin(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            order.pinned = !order.pinned;
+            renderAll();
+            await upsertOrderCloud(order);
         }
 
-        function getFilteredSorted(list) {
-            const q = searchQuery.trim().toLowerCase();
-            const filtered = list.filter(item => {
-                const items = normalizeItems(item.items, item.order, item.category, item.price);
-                const matchCat = activeCategory === 'all' || items.some(it => it.category === activeCategory);
-                if (!matchCat) return false;
-                if (!q) return true;
-                const itemMatch = items.some(it =>
-                    it.item.toLowerCase().includes(q) ||
-                    it.category.toLowerCase().includes(q) ||
-                    formatItemSpecs(it).toLowerCase().includes(q)
-                );
-                return (
-                    item.name.toLowerCase().includes(q) ||
-                    itemMatch ||
-                    (item.advertisedBy && item.advertisedBy.toLowerCase().includes(q))
-                );
+        function openModal(orderId = null) {
+            const modal = document.getElementById('order-modal');
+            const errEl = document.getElementById('form-error');
+            errEl.classList.add('hidden');
+
+            if (orderId) {
+                const order = orders.find(o => o.id === orderId);
+                if (!order) return;
+                document.getElementById('modal-title').textContent = 'Edit Order';
+                document.getElementById('field-id').value = order.id;
+                document.getElementById('field-name').value = order.name;
+                document.getElementById('field-advertised').value = order.advertisedBy || '';
+                document.getElementById('field-due').value = order.dueDate || '';
+                document.getElementById('field-status').value = order.status;
+                document.getElementById('field-payment').value = order.paymentStatus;
+                document.getElementById('field-pinned').checked = Boolean(order.pinned);
+                draftItems = order.items.map(it => ({
+                    ...it,
+                    status: STATUS_LABELS[it.status] ? it.status : order.status,
+                    specs: normalizeSpecs(it.category, it.specs),
+                }));
+            } else {
+                document.getElementById('modal-title').textContent = 'New Order';
+                document.getElementById('field-id').value = '';
+                document.getElementById('field-name').value = '';
+                document.getElementById('field-advertised').value = '';
+                document.getElementById('field-due').value = '';
+                document.getElementById('field-status').value = 'not_started';
+                document.getElementById('field-payment').value = 'unpaid';
+                document.getElementById('field-pinned').checked = false;
+                draftItems = [{
+                    id: crypto.randomUUID(),
+                    category: 'poster',
+                    item: '',
+                    qty: 1,
+                    price: computeMenuPrice('poster', { size: 'A4', laminated: false }),
+                    status: 'not_started',
+                    specs: normalizeSpecs('poster', { size: 'A4', laminated: false }),
+                }];
+            }
+
+            renderItemsBuilder();
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function addItemRow() {
+            const defaultStatus = document.getElementById('field-status')?.value || 'not_started';
+            draftItems.push({
+                id: crypto.randomUUID(),
+                category: 'sticker',
+                item: '',
+                qty: 1,
+                price: computeMenuPrice('sticker', { size: '3x3' }),
+                status: defaultStatus,
+                specs: normalizeSpecs('sticker', { size: '3x3' }),
             });
-
-            return filtered.sort((a, b) => {
-                const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
-                if (pinDiff !== 0) return pinDiff;
-                if (sortMode === 'due') return (a.dueDate || '').localeCompare(b.dueDate || '');
-                if (sortMode === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
-                if (sortMode === 'price-high') return (b.price || 0) - (a.price || 0);
-                if (sortMode === 'price-low') return (a.price || 0) - (b.price || 0);
-                return 0;
-            });
+            renderItemsBuilder();
         }
 
-        function renderCategoryPills() {
-            const container = document.getElementById('category-pills');
-            const defs = [['all', 'All'], ...Object.entries(CATEGORIES).map(([k, v]) => [k, v.label])];
-            container.innerHTML = defs.map(([key, label]) => {
-                const active = activeCategory === key;
-                return `
-                    <button type="button" onclick="setCategory('${key}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                        active
-                            ? 'bg-ink text-paper border-ink dark:bg-[#F5EFEA] dark:text-[#1D1816] dark:border-[#F5EFEA]'
-                            : 'bg-surface dark:bg-[#2E2724] border-line dark:border-[#5D4E47] text-cocoa hover:text-ink'
-                    }">${label}</button>
-                `;
-            }).join('');
+        function removeItemRow(id) {
+            if (draftItems.length <= 1) return;
+            draftItems = draftItems.filter(i => i.id !== id);
+            renderItemsBuilder();
         }
 
-        function renderSummary() {
-            const active = orders.filter(o => o.status !== 'delivered');
-            const finished = orders.filter(o => o.status === 'delivered');
-            const totalRevenue = orders.reduce((s, o) => s + (Number(o.price) || 0), 0);
-            const unpaidBal = orders.reduce((s, o) => s + getRemainingBalance(o), 0);
-
-            document.getElementById('stat-active').textContent = active.length;
-            document.getElementById('stat-revenue').textContent = formatPeso(totalRevenue);
-            document.getElementById('stat-unpaid').textContent = formatPeso(unpaidBal);
-            document.getElementById('stat-delivered').textContent = finished.length;
-            document.getElementById('active-count-badge').textContent = active.length;
-            document.getElementById('finished-count-badge').textContent = finished.length;
-
-            const totals = { sticker: 0, poster: 0, photobooth: 0, 'fuzzy wire': 0, pin: 0 };
-            const counts = { sticker: 0, poster: 0, photobooth: 0, 'fuzzy wire': 0, pin: 0 };
-            orders.forEach(o => {
-                const items = normalizeItems(o.items, o.order, o.category, o.price);
-                items.forEach(it => {
-                    const cat = CATEGORIES[it.category] ? it.category : 'sticker';
-                    totals[cat] += (Number(it.price) || 0) * (Number(it.qty) || 1);
-                    counts[cat] += Number(it.qty) || 1;
-                });
-            });
-
-            const breakdownEl = document.getElementById('category-breakdown');
-            breakdownEl.innerHTML = Object.entries(CATEGORIES).map(([key, meta]) => {
-                const amt = totals[key] || 0;
-                const pct = totalRevenue > 0 ? Math.min(100, Math.round((amt / totalRevenue) * 100)) : 0;
-                const isSelected = activeCategory === key;
+        function renderSpecsControls(it) {
+            const s = normalizeSpecs(it.category, it.specs);
+            if (it.category === 'poster') {
                 return `
-                    <button type="button" onclick="setCategory('${isSelected ? 'all' : key}')" class="text-left p-3.5 rounded-2xl border-2 transition ${meta.widgetBorder} ${isSelected ? 'bg-dock/70' : 'bg-surface'}">
-                        <div class="flex items-center justify-between text-xs font-semibold">
-                            <span class="inline-flex items-center gap-1.5 text-ink">
-                                <span class="w-2.5 h-2.5 rounded-full" style="background:${meta.dot}"></span>
-                                ${meta.label}
-                            </span>
-                            <span class="text-cocoa">${counts[key]} pcs · ${pct}%</span>
-                        </div>
-                        <div class="font-mono text-base font-semibold text-ink mt-1.5 tabular-nums">${formatPeso(amt)}</div>
-                        <div class="w-full h-1.5 rounded-full bg-dock mt-2 overflow-hidden">
-                            <div class="h-full rounded-full" style="width:${pct}%; background:${meta.dot}"></div>
-                        </div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderOrders() {
-            const activeOrders = getFilteredSorted(orders.filter(o => o.status !== 'delivered'));
-            const finishedOrders = getFilteredSorted(orders.filter(o => o.status === 'delivered'));
-
-            const tbody = document.getElementById('active-table-body');
-            const cardView = document.getElementById('card-view');
-            const emptyState = document.getElementById('empty-state');
-
-            emptyState.classList.toggle('hidden', activeOrders.length > 0);
-
-            tbody.innerHTML = activeOrders.map(item => {
-                const pinBadge = item.pinned
-                    ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-butter-bg border border-butter-border text-butter-ink ml-1.5 align-middle">pinned</span>'
-                    : '';
-                const advHtml = item.advertisedBy
-                    ? `<div class="text-xs text-cocoa mt-0.5">Advertised by: ${escapeHtml(item.advertisedBy)}</div>`
-                    : '';
-                return `
-                    <tr class="hover:bg-dock/30 transition ${item.pinned ? 'bg-butter-bg/35' : ''}">
-                        <td class="py-3.5 pl-5 pr-3 align-top">${buildStatusSelect(item)}</td>
-                        <td class="py-3.5 px-3 align-top">
-                            <div class="font-semibold text-ink">${escapeHtml(item.name)}${pinBadge}</div>
-                            ${advHtml}
-                        </td>
-                        <td class="py-3.5 px-3 align-top">${buildItemsHtml(item)}</td>
-                        <td class="py-3.5 px-3 align-top">${buildPaymentSelect(item)}</td>
-                        <td class="py-3.5 px-3 align-top font-mono text-xs text-cocoa whitespace-nowrap">${escapeHtml(item.dueDate || '—')}</td>
-                        <td class="py-3.5 px-3 align-top text-right font-mono font-semibold text-ink tabular-nums whitespace-nowrap">${formatPeso(item.price)}</td>
-                        <td class="py-3.5 pl-3 pr-5 align-top text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1">
-                                <button type="button" onclick="togglePinOrder('${item.id}')" aria-label="${item.pinned ? 'Unpin order' : 'Pin order'}" title="${item.pinned ? 'Unpin order' : 'Pin order'}" class="p-1.5 rounded-xl transition ${item.pinned ? 'text-butter-ink bg-butter-bg border border-butter-border' : 'text-cocoa hover:text-ink hover:bg-dock'}">
-                                    <i data-lucide="pin" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="openModal('${item.id}')" aria-label="Edit order" class="p-1.5 rounded-xl text-cocoa hover:text-ink hover:bg-dock transition">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="confirmDeleteOrder('${item.id}')" aria-label="Delete order" class="p-1.5 rounded-xl text-pink-ink hover:bg-pink-bg transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            cardView.innerHTML = activeOrders.map(item => {
-                const cat = CATEGORIES[item.category] || CATEGORIES.sticker;
-                const pinBadge = item.pinned
-                    ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-butter-bg border border-butter-border text-butter-ink ml-1.5 align-middle">pinned</span>'
-                    : '';
-                const advHtml = item.advertisedBy
-                    ? `<div class="text-xs text-cocoa mt-0.5">Advertised by: ${escapeHtml(item.advertisedBy)}</div>`
-                    : '';
-                return `
-                    <div class="widget-card ${cat.widgetBorder} p-4 space-y-3 ${item.pinned ? 'ring-1 ring-butter-border' : ''}">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <h3 class="font-bold text-ink truncate">${escapeHtml(item.name)}${pinBadge}</h3>
-                                ${advHtml}
-                            </div>
-                            <div class="inline-flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="togglePinOrder('${item.id}')" aria-label="${item.pinned ? 'Unpin order' : 'Pin order'}" class="p-1.5 rounded-xl transition ${item.pinned ? 'text-butter-ink bg-butter-bg border border-butter-border' : 'text-cocoa hover:text-ink hover:bg-dock'}">
-                                    <i data-lucide="pin" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="openModal('${item.id}')" aria-label="Edit order" class="p-1.5 rounded-xl text-cocoa hover:text-ink hover:bg-dock transition">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="confirmDeleteOrder('${item.id}')" aria-label="Delete order" class="p-1.5 rounded-xl text-pink-ink hover:bg-pink-bg transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-                        ${buildItemsHtml(item)}
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line/60">
-                            <div class="flex flex-wrap items-center gap-2">
-                                ${buildStatusSelect(item)}
-                                ${buildPaymentSelect(item)}
-                            </div>
-                            <div class="text-right">
-                                <div class="font-mono font-bold text-ink tabular-nums">${formatPeso(item.price)}</div>
-                                <div class="font-mono text-[11px] text-cocoa">Due ${escapeHtml(item.dueDate || '—')}</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const finishedBody = document.getElementById('finished-table-body');
-            const finishedCards = document.getElementById('finished-card-view');
-            finishedBody.innerHTML = finishedOrders.map(item => `
-                <tr class="opacity-90">
-                    <td class="py-3 pl-5 pr-3">${buildStatusSelect(item)}</td>
-                    <td class="py-3 px-3 font-semibold text-ink">${escapeHtml(item.name)}</td>
-                    <td class="py-3 px-3">${buildItemsHtml(item)}</td>
-                    <td class="py-3 px-3">${buildPaymentSelect(item)}</td>
-                    <td class="py-3 px-3 text-right font-mono font-semibold text-ink tabular-nums">${formatPeso(item.price)}</td>
-                    <td class="py-3 pl-3 pr-5 text-right">
-                        <button type="button" onclick="confirmDeleteOrder('${item.id}')" class="p-1.5 rounded-xl text-pink-ink hover:bg-pink-bg">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-
-            finishedCards.innerHTML = finishedOrders.map(item => `
-                <div class="widget-card border-sage-border p-4 space-y-2 opacity-90">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-ink">${escapeHtml(item.name)}</span>
-                        <span class="font-mono font-bold text-ink tabular-nums">${formatPeso(item.price)}</span>
-                    </div>
-                    ${buildItemsHtml(item)}
-                    <div class="flex items-center justify-between pt-2 border-t border-line/60">
-                        ${buildStatusSelect(item)}
-                        <button type="button" onclick="confirmDeleteOrder('${item.id}')" class="p-1.5 rounded-xl text-pink-ink hover:bg-pink-bg">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-
-            lucide.createIcons();
-        }
-
-        function renderAll() {
-            renderSummary();
-            renderOrders();
-        }
-
-        function renderSpecsControls(item, idx) {
-            const cat = item.category;
-            const s = normalizeSpecs(cat, item.specs);
-            if (cat === 'poster') {
-                return `
-                    <div class="flex flex-wrap items-center gap-3 text-xs">
-                        <select onchange="updateDraftItem(${idx}, 'specs.size', this.value)" class="pill-select px-2.5 py-1.5 rounded-xl bg-surface border border-line text-ink">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <select onchange="updateItemField('${it.id}', 'specs.size', this.value)" class="px-2.5 py-1.5 rounded-lg border border-line bg-surface">
                             <option value="A4" ${s.size === 'A4' ? 'selected' : ''}>A4</option>
                             <option value="A5" ${s.size === 'A5' ? 'selected' : ''}>A5</option>
                             <option value="A6" ${s.size === 'A6' ? 'selected' : ''}>A6</option>
                         </select>
-                        <label class="inline-flex items-center gap-1.5 text-ink cursor-pointer">
-                            <input type="checkbox" ${s.laminated ? 'checked' : ''} onchange="updateDraftItem(${idx}, 'specs.laminated', this.checked)" class="rounded">
-                            Laminated
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" ${s.laminated ? 'checked' : ''} onchange="updateItemField('${it.id}', 'specs.laminated', this.checked)">
+                            <span>Laminated</span>
                         </label>
                     </div>
                 `;
             }
-            if (cat === 'fuzzy wire') {
+            if (it.category === 'sticker') {
                 return `
                     <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <select onchange="updateDraftItem(${idx}, 'specs.type', this.value)" class="pill-select px-2.5 py-1.5 rounded-xl bg-surface border border-line text-ink">
-                            <option value="Keychain" ${s.type === 'Keychain' ? 'selected' : ''}>Keychain</option>
-                            <option value="Bouquet" ${s.type === 'Bouquet' ? 'selected' : ''}>Bouquet</option>
-                        </select>
-                        <input type="text" value="${escapeHtml(s.notes)}" placeholder="Specifications (colors, ribbon...)" oninput="updateDraftItem(${idx}, 'specs.notes', this.value)" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-surface border border-line text-ink">
-                    </div>
-                `;
-            }
-            if (cat === 'sticker') {
-                return `
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <select onchange="updateDraftItem(${idx}, 'specs.size', this.value)" class="pill-select px-2.5 py-1.5 rounded-xl bg-surface border border-line text-ink">
-                            <option value="3x3" ${s.size === '3x3' ? 'selected' : ''}>3x3</option>
-                            <option value="4.5x4.5" ${s.size === '4.5x4.5' ? 'selected' : ''}>4.5x4.5</option>
-                            <option value="6x6" ${s.size === '6x6' ? 'selected' : ''}>6x6</option>
+                        <select onchange="updateItemField('${it.id}', 'specs.size', this.value)" class="px-2.5 py-1.5 rounded-lg border border-line bg-surface">
+                            <option value="3x3" ${s.size === '3x3' ? 'selected' : ''}>3x3cm (3pcs)</option>
+                            <option value="4.5x4.5" ${s.size === '4.5x4.5' ? 'selected' : ''}>4.5x4.5cm (2pcs)</option>
+                            <option value="6x6" ${s.size === '6x6' ? 'selected' : ''}>6x6cm (1pc)</option>
                         </select>
                     </div>
                 `;
             }
-            if (cat === 'photobooth') {
+            if (it.category === 'photobooth') {
                 return `
-                    <label class="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer">
-                        <input type="checkbox" ${s.extraStrip ? 'checked' : ''} onchange="updateDraftItem(${idx}, 'specs.extraStrip', this.checked)" class="rounded">
-                        Extra strip
+                    <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                        <input type="checkbox" ${s.extraStrip ? 'checked' : ''} onchange="updateItemField('${it.id}', 'specs.extraStrip', this.checked)">
+                        <span>Extra strip (+₱25)</span>
                     </label>
+                `;
+            }
+            if (it.category === 'pin') {
+                return `
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2 py-1 rounded-lg bg-lilac-bg text-lilac-ink font-semibold">5.5cm pin</span>
+                        <input type="text" value="${escapeAttr(s.notes || '')}" oninput="updateItemField('${it.id}', 'specs.notes', this.value)" placeholder="Specs / character" class="px-2.5 py-1.5 rounded-lg border border-line bg-surface">
+                    </div>
                 `;
             }
             return `
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <select onchange="updateDraftItem(${idx}, 'specs.backing', this.value)" class="pill-select px-2.5 py-1.5 rounded-xl bg-surface border border-line text-ink">
-                        <option value="Pinback" ${s.backing === 'Pinback' ? 'selected' : ''}>Pinback</option>
-                        <option value="Acrylic" ${s.backing === 'Acrylic' ? 'selected' : ''}>Acrylic</option>
-                        <option value="Enamel" ${s.backing === 'Enamel' ? 'selected' : ''}>Enamel</option>
+                    <select onchange="updateItemField('${it.id}', 'specs.type', this.value)" class="px-2.5 py-1.5 rounded-lg border border-line bg-surface">
+                        <option value="Keychain" ${s.type === 'Keychain' ? 'selected' : ''}>Keychain</option>
+                        <option value="Bouquet" ${s.type === 'Bouquet' ? 'selected' : ''}>Bouquet</option>
                     </select>
-                    <input type="text" value="${escapeHtml(s.notes)}" placeholder="Pin specs (size, finish, design...)" oninput="updateDraftItem(${idx}, 'specs.notes', this.value)" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-surface border border-line text-ink">
+                    <input type="text" value="${escapeAttr(s.notes || '')}" oninput="updateItemField('${it.id}', 'specs.notes', this.value)" placeholder="Custom request specs" class="px-2.5 py-1.5 rounded-lg border border-line bg-surface flex-1 min-w-[140px]">
                 </div>
             `;
         }
 
         function renderItemsBuilder() {
-            const box = document.getElementById('items-builder');
-            box.innerHTML = draftItems.map((it, idx) => `
-                <div class="p-3.5 rounded-2xl bg-dock/50 border border-line space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <select onchange="updateDraftItem(${idx}, 'category', this.value)" class="pill-select sm:col-span-3 px-2.5 py-2 rounded-xl text-xs font-semibold bg-surface border border-line text-ink">
-                            <option value="sticker" ${it.category === 'sticker' ? 'selected' : ''}>Sticker</option>
-                            <option value="poster" ${it.category === 'poster' ? 'selected' : ''}>Poster</option>
-                            <option value="photobooth" ${it.category === 'photobooth' ? 'selected' : ''}>Photobooth</option>
-                            <option value="fuzzy wire" ${it.category === 'fuzzy wire' ? 'selected' : ''}>Fuzzy Wire</option>
-                            <option value="pin" ${it.category === 'pin' ? 'selected' : ''}>Pins</option>
-                        </select>
-                        <input type="text" required value="${escapeHtml(it.item)}" placeholder="Item title" oninput="updateDraftItem(${idx}, 'item', this.value)" class="sm:col-span-5 px-3 py-2 rounded-xl text-xs bg-surface border border-line text-ink">
-                        <input type="number" min="1" value="${it.qty}" placeholder="Qty" oninput="updateDraftItem(${idx}, 'qty', Number(this.value) || 1)" class="sm:col-span-2 px-2.5 py-2 rounded-xl text-xs font-mono bg-surface border border-line text-ink">
-                        <div class="sm:col-span-2 flex items-center gap-1">
-                            <input type="number" min="0" step="0.01" value="${it.price}" placeholder="₱" oninput="updateDraftItem(${idx}, 'price', Number(this.value) || 0)" class="w-full px-2.5 py-2 rounded-xl text-xs font-mono bg-surface border border-line text-ink">
-                            ${draftItems.length > 1 ? `<button type="button" onclick="removeItemRow(${idx})" class="p-1.5 rounded-lg text-pink-ink hover:bg-pink-bg"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+            const container = document.getElementById('items-builder');
+            if (!container) return;
+
+            container.innerHTML = draftItems.map((it) => {
+                const isFuzzy = it.category === 'fuzzy wire';
+                const priceInputHtml = isFuzzy
+                    ? `<input type="number" min="0" step="0.01" value="${escapeAttr(it.price ?? 0)}" oninput="updateItemField('${it.id}', 'price', this.value)" placeholder="10–50" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm font-mono focus:outline-none">`
+                    : `<div class="px-3 py-2 rounded-xl border border-line bg-dock text-sm font-mono text-cocoa flex items-center justify-between"><span>${formatPeso(computeMenuPrice(it.category, it.specs))}</span><span class="text-[10px] uppercase">Auto</span></div>`;
+
+                return `
+                    <div class="p-3.5 rounded-2xl border border-line bg-dock/50 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                            <div class="sm:col-span-3">
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1">Category</label>
+                                <select onchange="updateItemField('${it.id}', 'category', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-line bg-surface text-sm">
+                                    ${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${it.category === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1">Item Name</label>
+                                <input type="text" value="${escapeAttr(it.item || '')}" oninput="updateItemField('${it.id}', 'item', this.value)" placeholder="e.g. Keonho poster" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1">Qty</label>
+                                <input type="number" min="1" step="1" value="${escapeAttr(it.qty || 1)}" oninput="updateItemField('${it.id}', 'qty', this.value)" class="w-full px-3 py-2 rounded-xl border border-line bg-surface text-sm font-mono">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1">${isFuzzy ? 'Price (₱)' : 'Unit Price'}</label>
+                                ${priceInputHtml}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex-1 min-w-[200px]">${renderSpecsControls(it)}</div>
+                            <div class="flex items-center gap-2">
+                                <select onchange="updateItemField('${it.id}', 'status', this.value)" class="px-2.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-semibold">
+                                    ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${(it.status || 'not_started') === k ? 'selected' : ''}>${v}</option>`).join('')}
+                                </select>
+                                ${draftItems.length > 1 ? `<button type="button" onclick="removeItemRow('${it.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-pink-ink bg-pink-bg border border-pink-border">Remove</button>` : ''}
+                            </div>
                         </div>
                     </div>
-                    ${renderSpecsControls(it, idx)}
-                </div>
-            `).join('');
+                `;
+            }).join('');
+
             updateModalTotals();
-            lucide.createIcons();
         }
 
-        function addItemRow() {
-            draftItems.push({ id: `item-${Date.now()}`, category: 'sticker', item: '', qty: 1, price: 0, specs: { size: '3x3' } });
-            renderItemsBuilder();
-        }
-
-        function removeItemRow(idx) {
-            if (draftItems.length <= 1) return;
-            draftItems.splice(idx, 1);
-            renderItemsBuilder();
-        }
-
-        function updateDraftItem(idx, path, value) {
-            const target = draftItems[idx];
+        function updateItemField(id, path, value) {
+            const target = draftItems.find(i => i.id === id);
             if (!target) return;
+
             if (path === 'category') {
                 target.category = value;
                 target.specs = normalizeSpecs(value, {});
+                target.price = value === 'fuzzy wire'
+                    ? (Number(target.price) > 0 ? Number(target.price) : MENU_PRICES['fuzzy wire'].keychainDefault)
+                    : computeMenuPrice(value, target.specs);
                 renderItemsBuilder();
+                return;
+            }
+            if (path === 'qty') {
+                target.qty = Math.max(1, parseInt(value, 10) || 1);
+                updateModalTotals();
+                return;
+            }
+            if (path === 'price') {
+                target.price = Math.max(0, parseFloat(value) || 0);
+                updateModalTotals();
                 return;
             }
             if (path.startsWith('specs.')) {
                 const key = path.split('.')[1];
-                target.specs = { ...(target.specs || {}), [key]: value };
+                target.specs = { ...normalizeSpecs(target.category, target.specs), [key]: value };
+                if (target.category !== 'fuzzy wire') {
+                    target.price = computeMenuPrice(target.category, target.specs);
+                    renderItemsBuilder();
+                    return;
+                }
             } else {
                 target[path] = value;
             }
             updateModalTotals();
         }
 
-        function syncPaymentInputVisibility() {
+        function updatePaymentBalancePreview(explicitTotal = null) {
+            const total = explicitTotal ?? draftItems.reduce((sum, it) => {
+                const unit = it.category === 'fuzzy wire' ? (Number(it.price) || 0) : computeMenuPrice(it.category, it.specs);
+                return sum + unit * Math.max(1, parseInt(it.qty, 10) || 1);
+            }, 0);
             const payment = document.getElementById('field-payment').value;
-            const box = document.getElementById('downpayment-box');
-            box.classList.toggle('hidden', payment !== 'downpayment');
-            if (payment === 'downpayment') {
-                const paidEl = document.getElementById('field-amount-paid');
-                if (!Number(paidEl.value)) {
-                    paidEl.value = (getOrderTotal(draftItems) * 0.5).toFixed(2);
-                }
-            }
-            updateModalTotals();
+            const bal = payment === 'paid' ? 0 : payment === 'downpayment' ? total * 0.5 : total;
+            document.getElementById('modal-balance-preview').textContent = formatPeso(bal);
         }
 
         function updateModalTotals() {
-            const total = getOrderTotal(draftItems);
-            document.getElementById('modal-total').textContent = formatPeso(total);
-            const payment = document.getElementById('field-payment').value;
-            if (payment === 'downpayment') {
-                const paid = Number(document.getElementById('field-amount-paid').value) || 0;
-                document.getElementById('modal-balance').textContent = formatPeso(Math.max(0, total - paid));
+            const total = draftItems.reduce((sum, it) => {
+                const unit = it.category === 'fuzzy wire' ? (Number(it.price) || 0) : computeMenuPrice(it.category, it.specs);
+                return sum + unit * Math.max(1, parseInt(it.qty, 10) || 1);
+            }, 0);
+            document.getElementById('modal-total-preview').textContent = formatPeso(total);
+            updatePaymentBalancePreview(total);
+        }
+
+        async function saveOrder(event) {
+            event.preventDefault();
+            const errEl = document.getElementById('form-error');
+            const name = document.getElementById('field-name').value.trim();
+            if (!name) {
+                errEl.textContent = 'Customer name is required.';
+                errEl.classList.remove('hidden');
+                return;
             }
-        }
 
-        function openModal(id = null) {
-            const modal = document.getElementById('order-modal');
-            const title = document.getElementById('modal-title');
-            const existing = id ? orders.find(o => o.id === id) : null;
-
-            document.getElementById('field-id').value = existing ? existing.id : '';
-            document.getElementById('field-name').value = existing ? existing.name : '';
-            document.getElementById('field-advertised').value = existing ? (existing.advertisedBy || '') : '';
-            document.getElementById('field-due').value = existing ? (existing.dueDate || '') : new Date().toISOString().split('T')[0];
-            document.getElementById('field-status').value = existing ? existing.status : 'not_started';
-            document.getElementById('field-payment').value = existing ? existing.paymentStatus : 'unpaid';
-            document.getElementById('field-amount-paid').value = existing ? (existing.amountPaid || 0) : 0;
-
-            draftItems = existing
-                ? normalizeItems(existing.items, existing.order, existing.category, existing.price).map(i => ({ ...i, specs: { ...i.specs } }))
-                : [{ id: `item-${Date.now()}`, category: 'sticker', item: '', qty: 1, price: 0, specs: { size: '3x3' } }];
-
-            title.textContent = existing ? 'Edit Order' : 'Add Order';
-            renderItemsBuilder();
-            syncPaymentInputVisibility();
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('order-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleModalBackdrop(e) {
-            if (e.target.id === 'order-modal') closeModal();
-        }
-
-        async function handleFormSubmit(e) {
-            e.preventDefault();
             const existingId = document.getElementById('field-id').value;
-            const existing = existingId ? orders.find(o => o.id === existingId) : null;
-            const paymentStatus = document.getElementById('field-payment').value;
-            const items = normalizeItems(draftItems);
-            const total = getOrderTotal(items);
+            const existing = orders.find(o => o.id === existingId);
+            const fallbackStatus = document.getElementById('field-status').value;
 
-            let amountPaid = 0;
-            if (paymentStatus === 'paid') amountPaid = total;
-            else if (paymentStatus === 'downpayment') amountPaid = Number(document.getElementById('field-amount-paid').value) || 0;
+            const cleanItems = draftItems.map(it => ({
+                id: it.id || crypto.randomUUID(),
+                category: it.category,
+                item: (it.item || '').trim() || CATEGORIES[it.category].label,
+                qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                price: it.category === 'fuzzy wire' ? Math.max(0, parseFloat(it.price) || 0) : computeMenuPrice(it.category, it.specs),
+                status: STATUS_LABELS[it.status] ? it.status : fallbackStatus,
+                specs: normalizeSpecs(it.category, it.specs),
+            }));
 
-            const record = normalizeOrder({
-                id: existing ? existing.id : crypto.randomUUID(),
-                name: document.getElementById('field-name').value,
-                advertisedBy: document.getElementById('field-advertised').value,
+            const order = {
+                id: existingId || crypto.randomUUID(),
+                name,
+                advertisedBy: document.getElementById('field-advertised').value.trim(),
                 dueDate: document.getElementById('field-due').value,
-                status: document.getElementById('field-status').value,
-                paymentStatus,
-                amountPaid,
-                items,
-                pinned: existing ? Boolean(existing.pinned) : false,
-                createdAt: existing ? existing.createdAt : Date.now(),
-            });
+                status: deriveOrderStatus(cleanItems, fallbackStatus),
+                paymentStatus: document.getElementById('field-payment').value,
+                pinned: document.getElementById('field-pinned').checked,
+                items: cleanItems,
+                createdAt: existing?.createdAt || new Date().toISOString(),
+            };
 
             if (existing) {
-                orders = orders.map(o => o.id === existing.id ? record : o);
+                orders = orders.map(o => o.id === order.id ? order : o);
             } else {
-                orders.unshift(record);
+                orders = [order, ...orders];
             }
-            saveOrders();
-            renderAll();
+
             closeModal();
-
-            if (supabaseClient) {
-                setSyncStatus('syncing', 'Syncing...');
-                try {
-                    if (existing && isValidUuid(existing.id)) {
-                        const { error } = await supabaseClient.from(SUPABASE_TABLE).update(toDbRow(record)).eq('id', existing.id);
-                        if (error) throw error;
-                    } else {
-                        const { data, error } = await supabaseClient.from(SUPABASE_TABLE).insert(toDbRow(record)).select().single();
-                        if (error) throw error;
-                        if (data) {
-                            const synced = fromDbRow(data);
-                            orders = orders.map(o => o.id === record.id ? synced : o);
-                            saveOrders();
-                            renderAll();
-                        }
-                    }
-                    setSyncStatus('synced', 'Synced');
-                } catch (err) {
-                    console.error('Supabase save failed:', err);
-                    setSyncStatus('offline', 'Offline');
-                }
-            }
-        }
-
-        async function togglePinOrder(id) {
-            const idx = orders.findIndex(o => o.id === id);
-            if (idx === -1) return;
-            orders[idx].pinned = !orders[idx].pinned;
-            const nextPinned = orders[idx].pinned;
-            saveOrders();
             renderAll();
+            await upsertOrderCloud(order);
+        }
 
-            if (supabaseClient && isValidUuid(id)) {
-                setSyncStatus('syncing', 'Syncing...');
-                try {
-                    const { error } = await supabaseClient.from(SUPABASE_TABLE).update({ pinned: nextPinned }).eq('id', id);
-                    if (error) throw error;
-                    setSyncStatus('synced', 'Synced');
-                } catch (err) {
-                    console.error('Pin sync failed:', err);
-                    setSyncStatus('offline', 'Offline');
+        function renderCategoryPills() {
+            const pills = document.getElementById('category-pills');
+            const allActive = activeCategory === 'all';
+            let html = `<button type="button" onclick="setCategory('all')" class="px-3 py-1.5 rounded-full text-xs font-semibold border ${allActive ? 'bg-ink text-surface border-ink' : 'bg-surface text-ink border-line'}">All</button>`;
+            for (const [key, cfg] of Object.entries(CATEGORIES)) {
+                const isActive = activeCategory === key;
+                html += `<button type="button" onclick="setCategory('${key}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border" style="border-color:${cfg.border}; background:${isActive ? cfg.border : cfg.bg}; color:${isActive ? '#1B1716' : cfg.ink};">${cfg.label}</button>`;
+            }
+            pills.innerHTML = html;
+        }
+
+        function renderStatsAndBreakdown() {
+            const active = orders.filter(o => deriveOrderStatus(o.items, o.status) !== 'delivered');
+            const delivered = orders.filter(o => deriveOrderStatus(o.items, o.status) === 'delivered');
+            const revenue = orders.reduce((s, o) => s + getOrderTotal(o), 0);
+            const unpaid = orders.reduce((s, o) => s + getRemainingBalance(o), 0);
+
+            document.getElementById('stat-active').textContent = active.length;
+            document.getElementById('stat-revenue').textContent = formatPeso(revenue);
+            document.getElementById('stat-unpaid').textContent = formatPeso(unpaid);
+            document.getElementById('stat-delivered').textContent = delivered.length;
+
+            const totals = Object.fromEntries(Object.keys(CATEGORIES).map(k => [k, 0]));
+            for (const o of orders) {
+                for (const it of (o.items || [])) {
+                    const cat = CATEGORIES[it.category] ? it.category : 'sticker';
+                    const unit = cat === 'fuzzy wire' ? (Number(it.price) || 0) : computeMenuPrice(cat, it.specs);
+                    totals[cat] += unit * Math.max(1, parseInt(it.qty, 10) || 1);
                 }
             }
+
+            document.getElementById('category-breakdown').innerHTML = Object.entries(CATEGORIES).map(([k, cfg]) => {
+                const selected = activeCategory === k;
+                return `
+                    <button type="button" onclick="setCategory('${selected ? 'all' : k}')" class="widget-card p-3 text-left transition ${selected ? 'ring-2 ring-offset-2 ring-pink-border' : ''}" style="border-color:${cfg.border};">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider" style="color:${cfg.ink};">${cfg.label}</div>
+                        <div class="font-mono text-sm font-bold mt-0.5">${formatPeso(totals[k])}</div>
+                    </button>
+                `;
+            }).join('');
         }
 
-        async function updateOrderStatus(id, status) {
-            const idx = orders.findIndex(o => o.id === id);
-            if (idx === -1) return;
-            orders[idx].status = normalizeOrderStatus(status);
-            if (orders[idx].status === 'delivered') {
-                orders[idx].paymentStatus = 'paid';
-                orders[idx].amountPaid = orders[idx].price;
-            }
-            saveOrders();
-            renderAll();
-
-            if (supabaseClient && isValidUuid(id)) {
-                setSyncStatus('syncing', 'Syncing...');
-                try {
-                    const { error } = await supabaseClient.from(SUPABASE_TABLE).update({
-                        status: orders[idx].status,
-                        payment_status: orders[idx].paymentStatus,
-                        amount_paid: orders[idx].amountPaid,
-                    }).eq('id', id);
-                    if (error) throw error;
-                    setSyncStatus('synced', 'Synced');
-                } catch (err) {
-                    console.error('Status sync failed:', err);
-                    setSyncStatus('offline', 'Offline');
-                }
-            }
+        function buildStatusSelect(order) {
+            const derived = deriveOrderStatus(order.items, order.status);
+            return `
+                <select onchange="quickStatus('${order.id}', this.value)" title="Set all items status" class="px-2.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-semibold">
+                    ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${derived === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+            `;
         }
 
-        async function updatePaymentStatus(id, paymentStatus) {
-            const idx = orders.findIndex(o => o.id === id);
-            if (idx === -1) return;
-            const item = orders[idx];
-            item.paymentStatus = paymentStatus;
-            if (paymentStatus === 'paid') item.amountPaid = item.price;
-            else if (paymentStatus === 'unpaid') item.amountPaid = 0;
-            else if (!item.amountPaid) item.amountPaid = Number((item.price * 0.5).toFixed(2));
-            saveOrders();
-            renderAll();
-
-            if (supabaseClient && isValidUuid(id)) {
-                setSyncStatus('syncing', 'Syncing...');
-                try {
-                    const { error } = await supabaseClient.from(SUPABASE_TABLE).update({
-                        payment_status: item.paymentStatus,
-                        amount_paid: item.amountPaid,
-                    }).eq('id', id);
-                    if (error) throw error;
-                    setSyncStatus('synced', 'Synced');
-                } catch (err) {
-                    console.error('Payment sync failed:', err);
-                    setSyncStatus('offline', 'Offline');
-                }
-            }
+        function buildItemStatusSelect(orderId, item) {
+            const current = item.status || 'not_started';
+            return `
+                <select onchange="quickItemStatus('${orderId}', '${item.id}', this.value)" class="px-2 py-0.5 rounded-lg border border-line bg-surface text-[11px] font-semibold">
+                    ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${current === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+            `;
         }
 
-        function openConfirm(title, message, cb) {
-            confirmCallback = cb;
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            const btn = document.getElementById('confirm-action-btn');
-            btn.onclick = async () => {
-                const fn = confirmCallback;
-                closeConfirmModal();
-                if (fn) await fn();
-            };
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        function buildPaymentSelect(order) {
+            return `
+                <select onchange="quickPayment('${order.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border border-line bg-surface text-xs font-semibold">
+                    ${Object.entries(PAYMENT_LABELS).map(([k, v]) => `<option value="${k}" ${order.paymentStatus === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+            `;
         }
 
-        function closeConfirmModal() {
-            confirmCallback = null;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function buildItemsHtml(order) {
+            return (order.items || []).map(it => {
+                const cfg = CATEGORIES[it.category] || CATEGORIES.sticker;
+                return `
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span class="px-2 py-0.5 rounded-full font-semibold border" style="border-color:${cfg.border}; background:${cfg.bg}; color:${cfg.ink};">${cfg.label}</span>
+                        <span class="font-medium">${escapeHtml(it.item)}</span>
+                        <span class="font-mono text-cocoa">x${it.qty || 1}</span>
+                        <span class="text-cocoa">(${escapeHtml(formatItemSpecs(it))})</span>
+                        ${buildItemStatusSelect(order.id, it)}
+                    </div>
+                `;
+            }).join('');
         }
 
-        function confirmDeleteOrder(id) {
-            openConfirm('Delete order?', 'Remove this order from your tracker and Supabase.', async () => {
-                orders = orders.filter(o => o.id !== id);
-                saveOrders();
-                renderAll();
-                if (supabaseClient && isValidUuid(id)) {
-                    setSyncStatus('syncing', 'Syncing...');
-                    try {
-                        const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().eq('id', id);
-                        if (error) throw error;
-                        setSyncStatus('synced', 'Synced');
-                    } catch (err) {
-                        console.error('Delete sync failed:', err);
-                        setSyncStatus('offline', 'Offline');
+        function getFilteredSorted(list) {
+            return list
+                .filter(o => {
+                    if (activeCategory !== 'all') {
+                        const hasCat = (o.items || []).some(it => it.category === activeCategory);
+                        if (!hasCat) return false;
                     }
-                }
-            });
-        }
-
-        function openClearConfirm() {
-            openConfirm('Clear all orders?', 'This removes all saved orders from local storage and Supabase.', async () => {
-                orders = [];
-                saveOrders();
-                renderAll();
-                if (supabaseClient) {
-                    setSyncStatus('syncing', 'Syncing...');
-                    try {
-                        const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().not('id', 'is', null);
-                        if (error) throw error;
-                        setSyncStatus('synced', 'Synced');
-                    } catch (err) {
-                        console.error('Clear sync failed:', err);
-                        setSyncStatus('offline', 'Offline');
+                    if (searchQuery) {
+                        const hay = [
+                            o.name,
+                            o.advertisedBy,
+                            ...(o.items || []).map(i => `${i.item} ${i.category} ${formatItemSpecs(i)}`),
+                        ].join(' ').toLowerCase();
+                        if (!hay.includes(searchQuery)) return false;
                     }
-                }
-            });
+                    return true;
+                })
+                .sort((a, b) => {
+                    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+                    if (sortMode === 'newest') return String(b.createdAt).localeCompare(String(a.createdAt));
+                    if (sortMode === 'total_desc') return getOrderTotal(b) - getOrderTotal(a);
+                    if (sortMode === 'name') return a.name.localeCompare(b.name);
+                    return (a.dueDate || '9999-99-99').localeCompare(b.dueDate || '9999-99-99');
+                });
         }
 
-        window.addEventListener('resize', applyLayoutUI);
+        function renderOrders() {
+            const active = getFilteredSorted(orders.filter(o => deriveOrderStatus(o.items, o.status) !== 'delivered'));
+            const finished = getFilteredSorted(orders.filter(o => deriveOrderStatus(o.items, o.status) === 'delivered'));
 
-        window.addEventListener('DOMContentLoaded', async () => {
-            if (localStorage.getItem(THEME_KEY) === 'dark') {
-                document.documentElement.classList.add('dark');
+            document.getElementById('active-count-badge').textContent = active.length;
+            document.getElementById('finished-count-badge').textContent = finished.length;
+
+            const activeContainer = document.getElementById('active-orders-container');
+            if (!active.length) {
+                activeContainer.innerHTML = `<div class="widget-card p-8 text-center text-sm text-cocoa">No active orders yet. Click <strong>+ Add Order</strong> to get started.</div>`;
+            } else if (layoutMode === 'desktop') {
+                activeContainer.innerHTML = `
+                    <div class="widget-card overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-line text-xs uppercase tracking-wider text-cocoa">
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Customer</th>
+                                    <th class="py-3 px-4">Items &amp; Specs</th>
+                                    <th class="py-3 px-4">Payment</th>
+                                    <th class="py-3 px-4">Due</th>
+                                    <th class="py-3 px-4">Total</th>
+                                    <th class="py-3 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${active.map(o => {
+                                    const rem = getRemainingBalance(o);
+                                    return `
+                                        <tr class="border-b border-line/60 last:border-0 ${o.pinned ? 'bg-pink-bg/30' : ''}">
+                                            <td class="py-3.5 px-4 align-top">${buildStatusSelect(o)}</td>
+                                            <td class="py-3.5 px-4 align-top">
+                                                <div class="font-semibold flex items-center gap-1.5">
+                                                    ${o.pinned ? '<span class="text-pink-ink" title="Pinned">📌</span>' : ''}
+                                                    <span>${escapeHtml(o.name)}</span>
+                                                </div>
+                                                ${o.advertisedBy ? `<div class="text-xs text-cocoa">Advertised by: ${escapeHtml(o.advertisedBy)}</div>` : ''}
+                                            </td>
+                                            <td class="py-3.5 px-4 align-top space-y-1">${buildItemsHtml(o)}</td>
+                                            <td class="py-3.5 px-4 align-top">
+                                                ${buildPaymentSelect(o)}
+                                                ${rem > 0 ? `<div class="text-[11px] font-mono text-cocoa mt-1">${formatPeso(rem)} left</div>` : ''}
+                                            </td>
+                                            <td class="py-3.5 px-4 align-top font-mono text-xs text-cocoa">${escapeHtml(o.dueDate || '—')}</td>
+                                            <td class="py-3.5 px-4 align-top font-mono font-semibold">${formatPeso(getOrderTotal(o))}</td>
+                                            <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1">
+                                                <button type="button" onclick="togglePin('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs ${o.pinned ? 'bg-pink-bg text-pink-ink border-pink-border' : 'hover:bg-dock'}" title="Pin order">📌</button>
+                                                <button type="button" onclick="openModal('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs hover:bg-dock">Edit</button>
+                                                <button type="button" onclick="deleteOrderCloud('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs text-pink-ink hover:bg-pink-bg">Delete</button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                activeContainer.innerHTML = `<div class="space-y-3">` + active.map(o => {
+                    const rem = getRemainingBalance(o);
+                    return `
+                        <div class="widget-card p-4 space-y-3" style="${o.pinned ? 'border-color: var(--pink-border);' : ''}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="font-semibold flex items-center gap-1.5">
+                                        ${o.pinned ? '<span>📌</span>' : ''}
+                                        <span>${escapeHtml(o.name)}</span>
+                                    </div>
+                                    ${o.advertisedBy ? `<div class="text-xs text-cocoa">Advertised by: ${escapeHtml(o.advertisedBy)}</div>` : ''}
+                                </div>
+                                <div class="font-mono font-bold">${formatPeso(getOrderTotal(o))}</div>
+                            </div>
+                            <div class="space-y-1">${buildItemsHtml(o)}</div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-line/60">
+                                <div class="flex items-center gap-2">
+                                    ${buildStatusSelect(o)}
+                                    ${buildPaymentSelect(o)}
+                                    ${rem > 0 ? `<span class="text-[11px] font-mono text-cocoa">${formatPeso(rem)} left</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="togglePin('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs">📌</button>
+                                    <button type="button" onclick="openModal('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs">Edit</button>
+                                    <button type="button" onclick="deleteOrderCloud('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs text-pink-ink">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
             }
-            applyThemeUI();
-            applyLayoutUI();
-            loadLocalOrders();
+
+            const finishedContainer = document.getElementById('finished-orders-container');
+            if (!finished.length) {
+                finishedContainer.innerHTML = `<div class="text-xs text-cocoa py-2">No delivered orders yet.</div>`;
+            } else {
+                finishedContainer.innerHTML = `<div class="space-y-2">` + finished.map(o => `
+                    <div class="widget-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="font-semibold text-sm">${escapeHtml(o.name)} <span class="font-mono text-xs text-cocoa">${formatPeso(getOrderTotal(o))}</span></div>
+                            <div class="space-y-1 mt-1">${buildItemsHtml(o)}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${buildStatusSelect(o)}
+                            <button type="button" onclick="deleteOrderCloud('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs text-pink-ink">Delete</button>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+            }
+        }
+
+        function renderAll() {
             renderCategoryPills();
-            renderAll();
-            await initSupabase();
-        });
+            renderStatsAndBreakdown();
+            renderOrders();
+        }
+
+        window.addEventListener('resize', syncAutoLayout);
+        loadPrefs();
+        initSupabase();
     </script>
 </body>
 </html>
