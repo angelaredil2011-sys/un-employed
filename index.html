@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
         tailwind.config = {
@@ -239,6 +241,10 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-sky-border"></span>
                             <span class="w-1.5 h-1.5 rounded-full bg-butter-border"></span>
                             orders
+                        </span>
+                        <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-dock border border-line text-[10px] font-bold text-cocoa" title="Cloud sync status">
+                            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-butter-border"></span>
+                            <span id="sync-status-text">Syncing...</span>
                         </span>
                     </div>
                     <p class="text-[11px] sm:text-xs text-cocoa mt-0.5 truncate">Cozy order log</p>
@@ -707,11 +713,29 @@
 
     <script>
         /* =========================================================
-           Storage Keys & Config
+           Supabase Config & Storage Keys
            ========================================================= */
+        const SUPABASE_URL = 'https://uzfpxivosfshkqdtykey.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_f7-LQJ_2hkW-iZsZuAIhIA_4inQvBma';
+        const SUPABASE_TABLE = 'orders';
+
         const STORAGE_KEY = 'unemployed_orders';
         const THEME_KEY = 'unemployed_theme';
         const LAYOUT_KEY = 'unemployed_layout';
+
+        let supabaseClient = null;
+        let realtimeChannel = null;
+
+        /* =========================================================
+           App State
+           ========================================================= */
+        let orders = [];
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let sortMode = 'due';
+        let layoutMode = 'desktop';
+        let showFinished = true;
+        let deleteTargetId = null;
 
         const CATEGORIES = [
             { key: 'all',        label: 'All',        dot: 'bg-ink',           pill: 'bg-dock border-line-strong text-ink',                      widgetBorder: 'border-line-strong' },
@@ -735,104 +759,135 @@
         };
 
         /* =========================================================
-           App State
+           Sync Status UI Helper
            ========================================================= */
-        let orders = [];
-        let activeCategory = 'all';
-        let searchQuery = '';
-        let sortMode = 'due';
-        let showFinished = true;
-        let layoutMode = 'desktop';
-        let deleteTargetId = null;
+        function setSyncStatus(state, label) {
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            if (!dot || !text) return;
 
-        /* =========================================================
-           Theme Management
-           ========================================================= */
-        function initTheme() {
-            const saved = localStorage.getItem(THEME_KEY);
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            applyThemeUI(saved ? saved : (prefersDark ? 'dark' : 'light'));
-        }
-
-        function applyThemeUI(theme) {
-            const isDark = theme === 'dark';
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            const moon = document.getElementById('theme-icon-moon');
-            const sun = document.getElementById('theme-icon-sun');
-            if (moon && sun) {
-                moon.classList.toggle('hidden', isDark);
-                sun.classList.toggle('hidden', !isDark);
+            dot.className = 'w-1.5 h-1.5 rounded-full ';
+            if (state === 'synced') {
+                dot.className += 'bg-matcha-ink';
+                text.textContent = label || 'Synced';
+            } else if (state === 'syncing') {
+                dot.className += 'bg-butter-ink animate-pulse';
+                text.textContent = label || 'Syncing...';
+            } else {
+                dot.className += 'bg-blush-ink';
+                text.textContent = label || 'Offline';
             }
-        }
-
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            const next = current === 'dark' ? 'light' : 'dark';
-            localStorage.setItem(THEME_KEY, next);
-            applyThemeUI(next);
         }
 
         /* =========================================================
-           Layout Switcher (Phone / iPad / Desktop)
+           Supabase Mapping Helpers (DB snake_case <-> App camelCase)
            ========================================================= */
-        function initLayout() {
-            const saved = localStorage.getItem(LAYOUT_KEY);
-            if (saved === 'phone' || saved === 'ipad' || saved === 'desktop') {
-                layoutMode = saved;
-            } else {
-                const w = window.innerWidth;
-                layoutMode = w < 640 ? 'phone' : (w < 1024 ? 'ipad' : 'desktop');
-            }
-            applyLayoutUI();
+        function statusToDb(status) {
+            return String(status || 'not started').trim().toLowerCase().replace(/\s+/g, '_');
         }
 
-        function setLayoutMode(mode) {
-            layoutMode = mode;
-            localStorage.setItem(LAYOUT_KEY, mode);
-            applyLayoutUI();
+        function statusFromDb(status) {
+            const s = String(status || 'not_started').trim().toLowerCase().replace(/_/g, ' ');
+            return ['not started', 'almost done', 'to be delivered', 'delivered'].includes(s) ? s : 'not started';
         }
 
-        function applyLayoutUI() {
-            const main = document.getElementById('app-main');
-            const desktopWrapper = document.getElementById('desktop-table-wrapper');
-            const cardList = document.getElementById('orders-card-list');
-            const finishedTableWrapper = document.getElementById('finished-table-wrapper');
-            const finishedCardList = document.getElementById('finished-card-list');
-
-            // Update container max-width
-            main.classList.remove('max-w-sm', 'max-w-3xl', 'max-w-5xl');
-            if (layoutMode === 'phone') {
-                main.classList.add('max-w-sm');
-            } else if (layoutMode === 'ipad') {
-                main.classList.add('max-w-3xl');
-            } else {
-                main.classList.add('max-w-5xl');
-            }
-
-            // Highlight active layout button
-            document.querySelectorAll('.layout-btn').forEach(btn => {
-                const active = btn.dataset.layout === layoutMode;
-                btn.className = active
-                    ? 'layout-btn p-1.5 rounded-xl bg-paper text-ink shadow-sm border border-line transition'
-                    : 'layout-btn p-1.5 rounded-xl text-cocoa hover:text-ink transition';
+        function fromDbRow(row) {
+            return normalizeOrder({
+                id: row.id,
+                name: row.customer_name,
+                order: row.item_name,
+                category: row.category,
+                price: row.price,
+                dueDate: row.due_date || '',
+                advertisedBy: row.advertised_by || '',
+                status: statusFromDb(row.status),
+                paymentStatus: row.payment_status,
+                amountPaid: row.amount_paid,
+                createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
             });
+        }
 
-            // Toggle table vs card grid
-            if (layoutMode === 'phone') {
-                desktopWrapper.className = 'hidden widget-card widget-cocoa overflow-hidden';
-                cardList.className = 'grid grid-cols-1 gap-3';
-                finishedTableWrapper.className = 'hidden widget-card widget-cocoa opacity-90 overflow-hidden';
-                finishedCardList.className = 'grid grid-cols-1 gap-3';
-            } else if (layoutMode === 'ipad') {
-                desktopWrapper.className = 'hidden widget-card widget-cocoa overflow-hidden';
-                cardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5';
-                finishedTableWrapper.className = 'hidden widget-card widget-cocoa opacity-90 overflow-hidden';
-                finishedCardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5';
-            } else {
-                desktopWrapper.className = 'block widget-card widget-cocoa overflow-hidden';
-                cardList.className = 'hidden';
-                finishedTableWrapper.className = 'block widget-card widget-cocoa opacity-90 overflow-hidden';
-                finishedCardList.className = 'hidden';
+        function toDbRow(item) {
+            return {
+                customer_name: item.name,
+                item_name: item.order,
+                category: item.category,
+                price: Number(item.price) || 0,
+                due_date: item.dueDate || null,
+                status: statusToDb(item.status),
+                payment_status: item.paymentStatus,
+                amount_paid: Number(item.amountPaid) || 0,
+                advertised_by: item.advertisedBy || null
+            };
+        }
+
+        function isValidUuid(str) {
+            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
+        }
+
+        /* =========================================================
+           Supabase Client, Fetch & Realtime Subscription
+           ========================================================= */
+        function initSupabase() {
+            try {
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    return true;
+                }
+            } catch (err) {
+                console.error('Supabase init failed:', err);
+            }
+            return false;
+        }
+
+        async function fetchOrdersFromSupabase() {
+            if (!supabaseClient) {
+                setSyncStatus('offline', 'Offline');
+                return;
+            }
+            setSyncStatus('syncing', 'Syncing...');
+            try {
+                const { data, error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                orders = Array.isArray(data) ? data.map(fromDbRow) : [];
+                saveOrders();
+                renderAll();
+                setSyncStatus('synced', 'Synced');
+            } catch (err) {
+                console.error('Supabase fetch error:', err);
+                setSyncStatus('offline', 'Offline');
+            }
+        }
+
+        function subscribeToRealtime() {
+            if (!supabaseClient) return;
+            try {
+                if (realtimeChannel) {
+                    supabaseClient.removeChannel(realtimeChannel);
+                }
+                realtimeChannel = supabaseClient
+                    .channel('public:orders-sync')
+                    .on(
+                        'postgres_changes',
+                        { event: '*', schema: 'public', table: SUPABASE_TABLE },
+                        () => {
+                            fetchOrdersFromSupabase();
+                        }
+                    )
+                    .subscribe((status) => {
+                        if (status === 'SUBSCRIBED') {
+                            setSyncStatus('synced', 'Synced');
+                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                            setSyncStatus('offline', 'Offline');
+                        }
+                    });
+            } catch (err) {
+                console.error('Realtime subscription error:', err);
             }
         }
 
@@ -927,46 +982,178 @@
             return CATEGORIES.find(c => c.key === key) || CATEGORIES[1];
         }
 
-        function getDueInfo(dateStr, isDelivered) {
-            if (!dateStr) return { text: 'No date', badge: '' };
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const due = new Date(y, m - 1, d);
-            const now = new Date();
-            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
-            const formatted = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        function getDueInfo(dueDateStr, isFinished) {
+            if (!dueDateStr) return { text: 'No due date', badge: '' };
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const parts = String(dueDateStr).split('-');
+            if (parts.length !== 3) return { text: dueDateStr, badge: '' };
+            const due = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            due.setHours(0, 0, 0, 0);
 
-            if (isDelivered) return { text: formatted, badge: '' };
-            if (diffDays < 0) return { text: formatted, badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blush-bg border border-blush-border text-blush-ink">late</span>' };
-            if (diffDays === 0) return { text: formatted, badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-butter-bg border border-butter-border text-butter-ink">today</span>' };
-            if (diffDays === 1) return { text: formatted, badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-bg border border-sky-border text-sky-ink">tmrw</span>' };
+            const formatted = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            if (isFinished) return { text: formatted, badge: '' };
+
+            const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) {
+                return { text: formatted, badge: ' <span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blush-bg border border-blush-border text-blush-ink">late</span>' };
+            }
+            if (diffDays === 0) {
+                return { text: formatted, badge: ' <span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-butter-bg border border-butter-border text-butter-ink">today</span>' };
+            }
+            if (diffDays === 1) {
+                return { text: formatted, badge: ' <span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-bg border border-sky-border text-sky-ink">tmrw</span>' };
+            }
             return { text: formatted, badge: '' };
         }
 
-        /* =========================================================
-           Filtering, Sorting & Actions
-           ========================================================= */
-        function setCategory(cat) {
-            activeCategory = cat;
+        function setCategory(catKey) {
+            activeCategory = catKey;
             renderAll();
         }
 
         function resetFilters() {
             activeCategory = 'all';
             searchQuery = '';
-            document.getElementById('search-input').value = '';
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
             renderAll();
         }
 
-        function updateOrderStatus(id, newStatus) {
+        /* =========================================================
+           Theme & Layout Switcher
+           ========================================================= */
+        function applyThemeUI(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            const moon = document.getElementById('theme-icon-moon');
+            const sun = document.getElementById('theme-icon-sun');
+            if (moon) moon.classList.toggle('hidden', isDark);
+            if (sun) sun.classList.toggle('hidden', !isDark);
+        }
+
+        function initTheme() {
+            let theme = 'light';
+            try {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved === 'dark' || saved === 'light') {
+                    theme = saved;
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = 'dark';
+                }
+            } catch (err) {
+                theme = 'light';
+            }
+            applyThemeUI(theme);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            try {
+                localStorage.setItem(THEME_KEY, next);
+            } catch (err) {
+                console.error('Failed to save theme:', err);
+            }
+            applyThemeUI(next);
+        }
+
+        function applyLayoutUI() {
+            const mainEl = document.getElementById('app-main');
+            const desktopWrapper = document.getElementById('desktop-table-wrapper');
+            const cardList = document.getElementById('orders-card-list');
+            const finishedTableWrapper = document.getElementById('finished-table-wrapper');
+            const finishedCardList = document.getElementById('finished-card-list');
+
+            document.querySelectorAll('.layout-btn').forEach(btn => {
+                const active = btn.dataset.layout === layoutMode;
+                btn.classList.toggle('bg-paper', active);
+                btn.classList.toggle('text-ink', active);
+                btn.classList.toggle('shadow-sm', active);
+                btn.classList.toggle('text-cocoa', !active);
+            });
+
+            if (mainEl) {
+                mainEl.classList.remove('max-w-sm', 'max-w-3xl', 'max-w-5xl');
+                if (layoutMode === 'phone') mainEl.classList.add('max-w-sm');
+                else if (layoutMode === 'ipad') mainEl.classList.add('max-w-3xl');
+                else mainEl.classList.add('max-w-5xl');
+            }
+
+            const useTable = layoutMode === 'desktop';
+            if (desktopWrapper) desktopWrapper.classList.toggle('hidden', !useTable);
+            if (finishedTableWrapper) finishedTableWrapper.classList.toggle('hidden', !useTable);
+
+            if (cardList) {
+                cardList.classList.toggle('hidden', useTable);
+                cardList.classList.toggle('grid-cols-1', layoutMode !== 'ipad');
+                cardList.classList.toggle('grid-cols-1', layoutMode === 'ipad');
+                cardList.classList.toggle('sm:grid-cols-2', layoutMode === 'ipad');
+            }
+
+            if (finishedCardList) {
+                finishedCardList.classList.toggle('hidden', useTable);
+                finishedCardList.classList.toggle('sm:grid-cols-2', layoutMode === 'ipad');
+            }
+        }
+
+        function initLayout() {
+            try {
+                const saved = localStorage.getItem(LAYOUT_KEY);
+                if (saved === 'phone' || saved === 'ipad' || saved === 'desktop') {
+                    layoutMode = saved;
+                } else if (window.innerWidth < 640) {
+                    layoutMode = 'phone';
+                } else if (window.innerWidth < 1024) {
+                    layoutMode = 'ipad';
+                } else {
+                    layoutMode = 'desktop';
+                }
+            } catch (err) {
+                layoutMode = 'desktop';
+            }
+            applyLayoutUI();
+        }
+
+        function setLayoutMode(mode) {
+            if (!['phone', 'ipad', 'desktop'].includes(mode)) return;
+            layoutMode = mode;
+            try {
+                localStorage.setItem(LAYOUT_KEY, mode);
+            } catch (err) {
+                console.error('Failed to save layout:', err);
+            }
+            renderLists();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        /* =========================================================
+           Order Status & Payment Mutations
+           ========================================================= */
+        async function updateOrderStatus(id, newStatus) {
             const idx = orders.findIndex(o => o.id === id);
             if (idx === -1) return;
             orders[idx].status = newStatus;
             saveOrders();
             renderAll();
+
+            if (supabaseClient && isValidUuid(id)) {
+                setSyncStatus('syncing', 'Syncing...');
+                try {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .update({ status: statusToDb(newStatus) })
+                        .eq('id', id);
+                    if (error) throw error;
+                    setSyncStatus('synced', 'Synced');
+                } catch (err) {
+                    console.error('Failed to update status in Supabase:', err);
+                    setSyncStatus('offline', 'Offline');
+                }
+            }
         }
 
-        function updatePaymentStatus(id, newPayment) {
+        async function updatePaymentStatus(id, newPayment) {
             const idx = orders.findIndex(o => o.id === id);
             if (idx === -1) return;
             const item = orders[idx];
@@ -980,6 +1167,24 @@
             }
             saveOrders();
             renderAll();
+
+            if (supabaseClient && isValidUuid(id)) {
+                setSyncStatus('syncing', 'Syncing...');
+                try {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .update({
+                            payment_status: item.paymentStatus,
+                            amount_paid: item.amountPaid
+                        })
+                        .eq('id', id);
+                    if (error) throw error;
+                    setSyncStatus('synced', 'Synced');
+                } catch (err) {
+                    console.error('Failed to update payment status in Supabase:', err);
+                    setSyncStatus('offline', 'Offline');
+                }
+            }
         }
 
         function toggleFinished() {
@@ -1327,18 +1532,20 @@
                 document.getElementById('field-status').value = item.status;
                 document.getElementById('field-payment').value = item.paymentStatus;
                 document.getElementById('field-amount-paid').value = item.amountPaid || '';
+                handlePaymentModalChange();
             } else {
                 title.textContent = 'New Order';
                 document.getElementById('field-id').value = '';
                 document.getElementById('field-due').value = new Date().toISOString().split('T')[0];
                 document.getElementById('field-status').value = 'not started';
                 document.getElementById('field-payment').value = 'unpaid';
+                document.getElementById('dp-field-wrapper').classList.add('hidden');
             }
 
-            handlePaymentModalChange();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('field-name').focus(), 50);
+            if (window.lucide) lucide.createIcons();
+            document.getElementById('field-name').focus();
         }
 
         function closeModal() {
@@ -1347,13 +1554,7 @@
             modal.classList.remove('flex');
         }
 
-        document.getElementById('field-price').addEventListener('input', () => {
-            if (document.getElementById('field-payment').value === 'downpayment') {
-                updateDpBalancePreview();
-            }
-        });
-
-        document.getElementById('order-form').addEventListener('submit', (e) => {
+        document.getElementById('order-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('field-id').value;
             const price = Math.max(0, Number(document.getElementById('field-price').value) || 0);
@@ -1391,6 +1592,36 @@
             saveOrders();
             closeModal();
             renderAll();
+
+            if (supabaseClient) {
+                setSyncStatus('syncing', 'Syncing...');
+                try {
+                    if (id && isValidUuid(id)) {
+                        const { error } = await supabaseClient
+                            .from(SUPABASE_TABLE)
+                            .update(toDbRow(payload))
+                            .eq('id', id);
+                        if (error) throw error;
+                    } else {
+                        const { data, error } = await supabaseClient
+                            .from(SUPABASE_TABLE)
+                            .insert(toDbRow(payload))
+                            .select()
+                            .single();
+                        if (error) throw error;
+                        if (data) {
+                            const idx = orders.findIndex(o => o.id === payload.id);
+                            if (idx !== -1) orders[idx] = fromDbRow(data);
+                            saveOrders();
+                            renderAll();
+                        }
+                    }
+                    setSyncStatus('synced', 'Synced');
+                } catch (err) {
+                    console.error('Failed to save order to Supabase:', err);
+                    setSyncStatus('offline', 'Offline');
+                }
+            }
         });
 
         /* =========================================================
@@ -1400,10 +1631,14 @@
             const item = orders.find(o => o.id === id);
             if (!item) return;
             deleteTargetId = id;
-            document.getElementById('delete-modal-desc').textContent = `Remove "${item.order}" for ${item.name}?`;
+            const desc = document.getElementById('delete-modal-desc');
+            if (desc) {
+                desc.textContent = `Remove "${item.order}" for ${item.name}? This cannot be undone.`;
+            }
             const modal = document.getElementById('delete-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeDeleteModal() {
@@ -1413,19 +1648,35 @@
             modal.classList.remove('flex');
         }
 
-        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
             if (!deleteTargetId) return;
-            orders = orders.filter(o => o.id !== deleteTargetId);
+            const targetId = deleteTargetId;
+            orders = orders.filter(o => o.id !== targetId);
             saveOrders();
             closeDeleteModal();
             renderAll();
+
+            if (supabaseClient && isValidUuid(targetId)) {
+                setSyncStatus('syncing', 'Syncing...');
+                try {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .delete()
+                        .eq('id', targetId);
+                    if (error) throw error;
+                    setSyncStatus('synced', 'Synced');
+                } catch (err) {
+                    console.error('Failed to delete order from Supabase:', err);
+                    setSyncStatus('offline', 'Offline');
+                }
+            }
         });
 
         function openClearModal() {
-            if (orders.length === 0) return;
             const modal = document.getElementById('clear-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeClearModal() {
@@ -1434,11 +1685,27 @@
             modal.classList.remove('flex');
         }
 
-        function confirmClearAll() {
+        async function confirmClearAll() {
+            const idsToDelete = orders.map(o => o.id).filter(isValidUuid);
             orders = [];
             saveOrders();
             closeClearModal();
             renderAll();
+
+            if (supabaseClient && idsToDelete.length > 0) {
+                setSyncStatus('syncing', 'Syncing...');
+                try {
+                    const { error } = await supabaseClient
+                        .from(SUPABASE_TABLE)
+                        .delete()
+                        .in('id', idsToDelete);
+                    if (error) throw error;
+                    setSyncStatus('synced', 'Synced');
+                } catch (err) {
+                    console.error('Failed to clear orders in Supabase:', err);
+                    setSyncStatus('offline', 'Offline');
+                }
+            }
         }
 
         /* =========================================================
@@ -1480,6 +1747,13 @@
             loadOrders();
             initLayout();
             renderAll();
+
+            if (initSupabase()) {
+                fetchOrdersFromSupabase();
+                subscribeToRealtime();
+            } else {
+                setSyncStatus('offline', 'Offline');
+            }
         });
     </script>
 </body>
