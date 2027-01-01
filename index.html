@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>un/employed — cozy order log</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand, Nunito, and JetBrains Mono for crisp prices/dates -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Quicksand', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cream: 'var(--bg-cream)',
+                        paper: 'var(--bg-paper)',
+                        line: 'var(--border-line)',
+                        'line-strong': 'var(--border-line-strong)',
+                        ink: 'var(--text-ink)',
+                        cocoa: 'var(--text-cocoa)',
+                        'cocoa-light': 'var(--text-cocoa-light)',
+                        'blush-bg': 'var(--blush-bg)',
+                        'blush-border': 'var(--blush-border)',
+                        'blush-ink': 'var(--blush-ink)',
+                        'sky-bg': 'var(--sky-bg)',
+                        'sky-border': 'var(--sky-border)',
+                        'sky-ink': 'var(--sky-ink)',
+                        'butter-bg': 'var(--butter-bg)',
+                        'butter-border': 'var(--butter-border)',
+                        'butter-ink': 'var(--butter-ink)',
+                        'lav-bg': 'var(--lav-bg)',
+                        'lav-border': 'var(--lav-border)',
+                        'lav-ink': 'var(--lav-ink)',
+                        'matcha-bg': 'var(--matcha-bg)',
+                        'matcha-border': 'var(--matcha-border)',
+                        'matcha-ink': 'var(--matcha-ink)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Theme Tokens: Light Cream Stationery & Cozy Late-Night Cocoa */
+        :root {
+            --bg-cream: #FFFDF9;
+            --bg-paper: #FFFFFF;
+            --bg-elevated: #FAF5EE;
+            --dot-color: #EFE6DC;
+            --border-line: #EFE6DC;
+            --border-line-strong: #E2D4C5;
+            --text-ink: #4A3F35;
+            --text-cocoa: #8C7B6B;
+            --text-cocoa-light: #B5A495;
+            --btn-primary-bg: #4A3F35;
+            --btn-primary-text: #FFFDF9;
+            --btn-primary-hover: #3A3028;
+
+            --blush-bg: #FFF2F6;
+            --blush-border: #FFD6E0;
+            --blush-ink: #C45B82;
+
+            --sky-bg: #F0F7FF;
+            --sky-border: #D6ECFF;
+            --sky-ink: #4A7FB5;
+
+            --butter-bg: #FFFAEA;
+            --butter-border: #F7E5A8;
+            --butter-ink: #9E7408;
+
+            --lav-bg: #F6F2FC;
+            --lav-border: #E3D7F5;
+            --lav-ink: #7357A6;
+
+            --matcha-bg: #F0F8F2;
+            --matcha-border: #CBE5D2;
+            --matcha-ink: #3E7A52;
+        }
+
+        [data-theme="dark"] {
+            --bg-cream: #1C1917;
+            --bg-paper: #26221F;
+            --bg-elevated: #2F2A26;
+            --dot-color: rgba(245, 235, 224, 0.06);
+            --border-line: #3D3631;
+            --border-line-strong: #524840;
+            --text-ink: #F5EFE6;
+            --text-cocoa: #B5ABA0;
+            --text-cocoa-light: #8A7F75;
+            --btn-primary-bg: #F5EFE6;
+            --btn-primary-text: #1C1917;
+            --btn-primary-hover: #E8DFD3;
+
+            --blush-bg: rgba(255, 182, 204, 0.14);
+            --blush-border: rgba(255, 182, 204, 0.28);
+            --blush-ink: #F7B5CD;
+
+            --sky-bg: rgba(162, 208, 255, 0.14);
+            --sky-border: rgba(162, 208, 255, 0.28);
+            --sky-ink: #A8D4FF;
+
+            --butter-bg: rgba(247, 224, 138, 0.14);
+            --butter-border: rgba(247, 224, 138, 0.28);
+            --butter-ink: #F7DF8A;
+
+            --lav-bg: rgba(203, 182, 240, 0.14);
+            --lav-border: rgba(203, 182, 240, 0.28);
+            --lav-ink: #D2C0F2;
+
+            --matcha-bg: rgba(154, 214, 174, 0.14);
+            --matcha-border: rgba(154, 214, 174, 0.28);
+            --matcha-ink: #A3DFB8;
+        }
+
+        /* Delicate stationery paper texture via subtle dot grid */
+        body {
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(var(--dot-color) 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+            color: var(--text-ink);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Smooth theme transitions on surfaces, borders, and text */
+        header, section, div, tr, button, input, textarea, select, label {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Keep SVG mascots crisp in dark mode */
+        [data-theme="dark"] svg.mascot-svg rect,
+        [data-theme="dark"] svg.mascot-svg circle[fill="#FFFFFF"],
+        [data-theme="dark"] svg.mascot-svg ellipse[fill="#FFFFFF"],
+        [data-theme="dark"] svg.mascot-svg path[fill="#FFFFFF"] {
+            fill: #2F2A26;
+        }
+        [data-theme="dark"] svg.mascot-svg [stroke="#4A3F35"] {
+            stroke: #F5EFE6;
+        }
+        [data-theme="dark"] svg.mascot-svg [fill="#4A3F35"] {
+            fill: #F5EFE6;
+        }
+        [data-theme="dark"] svg.mascot-svg [stroke="#8C7B6B"] {
+            stroke: #B5ABA0;
+        }
+        [data-theme="dark"] svg.mascot-svg ellipse[fill="#FFD6E0"] {
+            fill: rgba(247, 181, 205, 0.55);
+        }
+
+        /* Quiet custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-line-strong);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-cocoa-light);
+        }
+
+        /* Restrained tactile modal entrance */
+        @keyframes softPop {
+            from { opacity: 0; transform: translateY(6px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-soft-pop {
+            animation: softPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Hide scrollbars on horizontal pill strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Clean custom radio pill selection inside modal */
+        .cat-radio:checked + label {
+            border-color: var(--text-ink);
+            background-color: var(--bg-cream);
+            box-shadow: 0 0 0 1px var(--text-ink);
+        }
+
+        /* Ensure native date picker icon adapts cleanly in dark mode */
+        [data-theme="dark"] input[type="date"] {
+            color-scheme: dark;
+        }
+
+        /* Primary button adaptive styling */
+        .btn-primary {
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border-color: var(--btn-primary-bg);
+        }
+        .btn-primary:hover {
+            background-color: var(--btn-primary-hover);
+        }
+    </style>
+    <!-- Apply saved theme immediately before body renders to prevent flash -->
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem('unemployed_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = saved || (prefersDark ? 'dark' : 'light');
+                if (theme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header: Clean, airy, stationery masthead -->
+    <header class="bg-cream/90 backdrop-blur-sm border-b border-line sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <!-- Minimalist Chiikawa-inspired round friend SVG emblem -->
+                <div class="w-11 h-11 rounded-2xl bg-blush-bg border border-blush-border flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 48 48" class="w-8 h-8 mascot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="13" cy="14" r="5" fill="#FFFFFF" stroke="#4A3F35" stroke-width="2.2"/>
+                        <circle cx="35" cy="14" r="5" fill="#FFFFFF" stroke="#4A3F35" stroke-width="2.2"/>
+                        <rect x="8" y="13" width="32" height="26" rx="13" fill="#FFFFFF" stroke="#4A3F35" stroke-width="2.2"/>
+                        <ellipse cx="15" cy="27.5" rx="3.2" ry="1.8" fill="#FFD6E0"/>
+                        <ellipse cx="33" cy="27.5" rx="3.2" ry="1.8" fill="#FFD6E0"/>
+                        <circle cx="18.5" cy="24" r="1.9" fill="#4A3F35"/>
+                        <circle cx="29.5" cy="24" r="1.9" fill="#4A3F35"/>
+                        <path d="M21.5 27.5C22.3 29 25.7 29 26.5 27.5" stroke="#4A3F35" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M39 7L39.8 9.2L42 10L39.8 10.8L39 13L38.2 10.8L36 10L38.2 9.2L39 7Z" fill="#E87EA1"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-baseline gap-2">
+                        <h1 class="font-display font-bold text-2xl leading-none tracking-tight text-ink">
+                            un/employed
+                        </h1>
+                        <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-butter-bg border border-butter-border text-butter-ink">
+                            weeding &amp; orders
+                        </span>
+                    </div>
+                    <p class="text-xs text-cocoa mt-1 truncate">
+                        Cozy order log
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Device Layout Switcher (Phone / iPad / Desktop) -->
+                <div class="inline-flex items-center p-1 rounded-xl bg-paper border border-line" role="group" aria-label="Layout mode">
+                    <button
+                        type="button"
+                        data-layout="phone"
+                        onclick="setLayoutMode('phone')"
+                        title="Phone layout"
+                        aria-label="Phone layout"
+                        class="layout-btn p-1.5 rounded-lg text-cocoa hover:text-ink transition"
+                    >
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </button>
+                    <button
+                        type="button"
+                        data-layout="ipad"
+                        onclick="setLayoutMode('ipad')"
+                        title="iPad layout"
+                        aria-label="iPad layout"
+                        class="layout-btn p-1.5 rounded-lg text-cocoa hover:text-ink transition"
+                    >
+                        <i data-lucide="tablet" class="w-4 h-4"></i>
+                    </button>
+                    <button
+                        type="button"
+                        data-layout="desktop"
+                        onclick="setLayoutMode('desktop')"
+                        title="Desktop layout"
+                        aria-label="Desktop layout"
+                        class="layout-btn p-1.5 rounded-lg text-cocoa hover:text-ink transition"
+                    >
+                        <i data-lucide="monitor" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Dark mode toggle -->
+                <button
+                    type="button"
+                    id="theme-toggle-btn"
+                    onclick="toggleTheme()"
+                    aria-label="Toggle dark mode"
+                    title="Toggle cozy dark mode"
+                    class="w-9 h-9 rounded-xl bg-paper border border-line hover:border-line-strong text-cocoa hover:text-ink flex items-center justify-center transition active:scale-[0.96]"
+                >
+                    <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
+                    <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden"></i>
+                </button>
+
+                <!-- Add Order button -->
+                <button
+                    type="button"
+                    onclick="openModal()"
+                    class="btn-primary inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border transition-colors active:scale-[0.98]"
+                >
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">New Order</span>
+                    <span class="sm:hidden">Add</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="app-main" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 transition-all duration-200">
+
+        <!-- Restrained Summary Strip (single unified paper card with hairlines) -->
+        <section aria-label="Order Summary" class="bg-paper border border-line rounded-2xl overflow-hidden">
+            <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-line">
+                <div class="p-4 sm:px-6 sm:py-5 border-r border-line md:border-r-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa">Total Orders</p>
+                    <p id="stat-total" class="font-mono font-medium text-2xl text-ink mt-1">0</p>
+                </div>
+                <div class="p-4 sm:px-6 sm:py-5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-butter-ink"></span>
+                        Pending
+                    </p>
+                    <p id="stat-pending" class="font-mono font-medium text-2xl text-butter-ink mt-1">0</p>
+                </div>
+                <div class="p-4 sm:px-6 sm:py-5 border-r border-line md:border-r-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-matcha-ink"></span>
+                        Completed
+                    </p>
+                    <p id="stat-completed" class="font-mono font-medium text-2xl text-matcha-ink mt-1">0</p>
+                </div>
+                <div class="p-4 sm:px-6 sm:py-5 bg-cream/60">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa">Total Earnings</p>
+                    <p id="stat-earnings" class="font-mono font-medium text-2xl text-ink mt-1 tracking-tight">₱0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls: Category Filter Pills with Counts, Search, and Sort -->
+        <section class="space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Category Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="category-tabs"></div>
+
+                <!-- Search & Sort -->
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-56">
+                        <i data-lucide="search" class="w-4 h-4 text-cocoa-light absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="search-input"
+                            placeholder="Search name or item..."
+                            class="w-full pl-9 pr-3 py-2 bg-paper border border-line rounded-xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-line-strong focus:ring-2 focus:ring-blush-border/60 transition"
+                        >
+                    </div>
+                    <div class="relative shrink-0">
+                        <select
+                            id="sort-select"
+                            aria-label="Sort orders"
+                            class="appearance-none pl-3 pr-8 py-2 bg-paper border border-line rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-line-strong focus:ring-2 focus:ring-blush-border/60 transition cursor-pointer"
+                        >
+                            <option value="due">Due Date</option>
+                            <option value="newest">Newest</option>
+                            <option value="price-high">Price: High</option>
+                            <option value="price-low">Price: Low</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-cocoa absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Orders List -->
+        <section>
+            <!-- Desktop Minimalist Table -->
+            <div id="desktop-table-wrapper" class="hidden md:block bg-paper border border-line rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-line bg-cream/70 text-[11px] font-semibold uppercase tracking-wider text-cocoa">
+                                <th class="py-3 pl-5 pr-3 w-40">Status</th>
+                                <th class="py-3 px-4">Customer</th>
+                                <th class="py-3 px-4">Order</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Due Date</th>
+                                <th class="py-3 px-4 text-right">Price</th>
+                                <th class="py-3 pl-2 pr-5 text-right w-20">Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-line text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mobile / iPad Cozy Card Stack -->
+            <div id="orders-card-list" class="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:hidden"></div>
+
+            <!-- Finished Orders Section (Delivered) -->
+            <div id="finished-section" class="hidden mt-8 space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="font-display font-bold text-base text-ink flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-matcha-ink"></span>
+                        Finished Orders
+                        <span id="finished-count" class="font-mono text-xs font-medium text-cocoa bg-paper border border-line px-2 py-0.5 rounded-full">0</span>
+                    </h2>
+                    <button type="button" onclick="toggleFinished()" id="finished-toggle-btn" class="text-xs font-medium text-cocoa hover:text-ink transition">
+                        Hide
+                    </button>
+                </div>
+
+                <div id="finished-content">
+                    <!-- Desktop Finished Table -->
+                    <div id="finished-table-wrapper" class="hidden md:block bg-paper/80 border border-line rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-line bg-cream/60 text-[11px] font-semibold uppercase tracking-wider text-cocoa">
+                                        <th class="py-2.5 pl-5 pr-3 w-40">Status</th>
+                                        <th class="py-2.5 px-4">Customer</th>
+                                        <th class="py-2.5 px-4">Order</th>
+                                        <th class="py-2.5 px-4">Category</th>
+                                        <th class="py-2.5 px-4">Due Date</th>
+                                        <th class="py-2.5 px-4 text-right">Price</th>
+                                        <th class="py-2.5 pl-2 pr-5 text-right w-20">Edit</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="finished-table-body" class="divide-y divide-line text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Mobile / iPad Finished Card Stack -->
+                    <div id="finished-card-list" class="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:hidden"></div>
+                </div>
+            </div>
+
+            <!-- Empty State with subtle Chiikawa-inspired sleepy bunny doodle -->
+            <div id="empty-state" class="hidden bg-paper border border-dashed border-line-strong rounded-2xl py-16 px-6 text-center">
+                <svg viewBox="0 0 88 64" class="w-20 h-14 mx-auto mb-3 mascot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M31 24C29 14 31 6 35 6C38 6 39 14 38 22" fill="#FFFFFF" stroke="#8C7B6B" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M51 22C50 14 51 6 54 6C58 6 60 14 58 24" fill="#FFFFFF" stroke="#8C7B6B" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="44" cy="39" rx="22" ry="16" fill="#FFFFFF" stroke="#8C7B6B" stroke-width="2"/>
+                    <ellipse cx="32" cy="41" rx="3.2" ry="1.8" fill="#FFD6E0"/>
+                    <ellipse cx="56" cy="41" rx="3.2" ry="1.8" fill="#FFD6E0"/>
+                    <path d="M34 37.5C35.2 39 37.8 39 39 37.5" stroke="#8C7B6B" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M49 37.5C50.2 39 52.8 39 54 37.5" stroke="#8C7B6B" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M72 18L73.2 21.3L76.5 22.5L73.2 23.7L72 27L70.8 23.7L67.5 22.5L70.8 21.3L72 18Z" fill="#F7E5A8"/>
+                    <circle cx="16" cy="24" r="2" fill="#D6ECFF"/>
+                </svg>
+                <h3 class="font-display font-bold text-lg text-ink">No orders here right now</h3>
+                <p class="text-sm text-cocoa mt-1 max-w-xs mx-auto">Take a breath, or add a new order to your list.</p>
+                <div class="mt-5 flex items-center justify-center gap-2">
+                    <button type="button" onclick="openModal()" class="btn-primary inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add Order
+                    </button>
+                    <button type="button" id="reset-filters-btn" onclick="resetFilters()" class="hidden px-4 py-2 rounded-xl text-sm font-medium text-cocoa border border-line hover:bg-cream transition">
+                        Clear filter
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiet bottom utility strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-cocoa-light">
+            <span id="showing-label">Showing 0 orders</span>
+            <button type="button" onclick="openClearModal()" class="hover:text-blush-ink transition underline underline-offset-4 decoration-line-strong">
+                Clear all orders
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 flex items-center justify-center gap-2 text-xs text-cocoa-light">
+        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M8 2L9.4 6.2L13.6 7.6L9.4 9L8 13.2L6.6 9L2.4 7.6L6.6 6.2L8 2Z" fill="#FFD6E0"/>
+        </svg>
+        <span>un/employed &middot; saved locally</span>
+    </footer>
+
+    <!-- Add / Edit Order Modal -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-[2px]">
+        <div class="bg-paper rounded-2xl border border-line-strong w-full max-w-md overflow-hidden animate-soft-pop">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-line bg-cream/60">
+                <h2 id="modal-title" class="font-display font-bold text-lg text-ink">New Order</h2>
+                <button type="button" onclick="closeModal()" aria-label="Close modal" class="p-1.5 rounded-lg text-cocoa hover:text-ink hover:bg-line/50 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="order-form" class="p-6 space-y-4">
+                <input type="hidden" id="order-id">
+
+                <div>
+                    <label for="customer-name" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Customer Name</label>
+                    <input
+                        type="text"
+                        id="customer-name"
+                        required
+                        placeholder="e.g., Mikaela Reyes"
+                        class="w-full px-3.5 py-2.5 bg-cream border border-line rounded-xl text-sm text-ink placeholder:text-cocoa-light focus:bg-paper focus:outline-none focus:border-ink/60 transition"
+                    >
+                </div>
+
+                <div>
+                    <label for="order-details" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Order Details</label>
+                    <textarea
+                        id="order-details"
+                        rows="2"
+                        required
+                        placeholder="e.g., 2x custom vinyl sticker sheets"
+                        class="w-full px-3.5 py-2.5 bg-cream border border-line rounded-xl text-sm text-ink placeholder:text-cocoa-light focus:bg-paper focus:outline-none focus:border-ink/60 transition resize-none"
+                    ></textarea>
+                </div>
+
+                <!-- Category Picker Pills -->
+                <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Category</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <input type="radio" name="order-category" id="cat-sticker" value="sticker" class="sr-only cat-radio" checked>
+                            <label for="cat-sticker" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-blush-border bg-blush-bg text-blush-ink text-xs font-bold cursor-pointer transition">
+                                <span class="w-2 h-2 rounded-full bg-blush-ink"></span>
+                                Sticker
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="order-category" id="cat-poster" value="poster" class="sr-only cat-radio">
+                            <label for="cat-poster" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-sky-border bg-sky-bg text-sky-ink text-xs font-bold cursor-pointer transition">
+                                <span class="w-2 h-2 rounded-full bg-sky-ink"></span>
+                                Poster
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="order-category" id="cat-photobooth" value="photobooth" class="sr-only cat-radio">
+                            <label for="cat-photobooth" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-butter-border bg-butter-bg text-butter-ink text-xs font-bold cursor-pointer transition">
+                                <span class="w-2 h-2 rounded-full bg-butter-ink"></span>
+                                Photobooth
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="order-category" id="cat-fuzzy" value="fuzzy wire" class="sr-only cat-radio">
+                            <label for="cat-fuzzy" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-lav-border bg-lav-bg text-lav-ink text-xs font-bold cursor-pointer transition">
+                                <span class="w-2 h-2 rounded-full bg-lav-ink"></span>
+                                Fuzzy Wire
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price & Due Date -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="order-price" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Price (PHP)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-cocoa font-mono text-sm">₱</span>
+                            <input
+                                type="number"
+                                id="order-price"
+                                min="0"
+                                step="0.01"
+                                required
+                                placeholder="0"
+                                class="w-full pl-8 pr-3 py-2.5 bg-cream border border-line rounded-xl text-sm font-mono text-ink placeholder:text-cocoa-light focus:bg-paper focus:outline-none focus:border-ink/60 transition"
+                            >
+                        </div>
+                    </div>
+                    <div>
+                        <label for="order-due-date" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Due Date</label>
+                        <input
+                            type="date"
+                            id="order-due-date"
+                            required
+                            class="w-full px-3 py-2.5 bg-cream border border-line rounded-xl text-sm font-mono text-ink focus:bg-paper focus:outline-none focus:border-ink/60 transition"
+                        >
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <label for="order-status" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Status</label>
+                    <select
+                        id="order-status"
+                        class="w-full px-3.5 py-2.5 bg-cream border border-line rounded-xl text-sm font-medium text-ink focus:bg-paper focus:outline-none focus:border-ink/60 transition cursor-pointer"
+                    >
+                        <option value="not started">Not Started</option>
+                        <option value="almost done">Almost Done</option>
+                        <option value="to be delivered">To Be Delivered</option>
+                        <option value="delivered">Delivered (Finished)</option>
+                    </select>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cocoa hover:text-ink hover:bg-cream transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="save-btn" class="btn-primary px-5 py-2 rounded-xl text-sm font-semibold border transition active:scale-[0.98]">
+                        Save Order
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-[2px]">
+        <div class="bg-paper rounded-2xl border border-line-strong w-full max-w-sm p-6 animate-soft-pop">
+            <h3 class="font-display font-bold text-lg text-ink">Delete this order?</h3>
+            <p class="text-sm text-cocoa mt-1.5">It will be removed from your order log.</p>
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cocoa hover:bg-cream transition">
+                    Keep it
+                </button>
+                <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blush-ink hover:opacity-90 text-white transition active:scale-[0.98]">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear All Confirmation Modal -->
+    <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-[2px]">
+        <div class="bg-paper rounded-2xl border border-line-strong w-full max-w-sm p-6 animate-soft-pop">
+            <h3 class="font-display font-bold text-lg text-ink">Clear all orders?</h3>
+            <p class="text-sm text-cocoa mt-1.5">This empties the entire list. You can start fresh anytime.</p>
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button type="button" onclick="closeClearModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cocoa hover:bg-cream transition">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmClearAll()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blush-ink hover:opacity-90 text-white transition active:scale-[0.98]">
+                    Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'unemployed_orders_v1';
+        const THEME_KEY = 'unemployed_theme';
+        const LAYOUT_KEY = 'unemployed_layout';
+
+        // Default sample orders shown on first visit
+        const SAMPLE_ORDERS = [
+            {
+                id: 'ord-sample-1',
+                name: 'Mikaela Reyes',
+                order: '2x matte vinyl die-cut sticker sheets',
+                category: 'sticker',
+                price: 180,
+                dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+                status: 'not started',
+                completed: false,
+                createdAt: Date.now() - 3600000 * 5
+            },
+            {
+                id: 'ord-sample-2',
+                name: 'Jules Santos',
+                order: 'A3 glossy concert poster print',
+                category: 'poster',
+                price: 250,
+                dueDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
+                status: 'almost done',
+                completed: false,
+                createdAt: Date.now() - 3600000 * 12
+            },
+            {
+                id: 'ord-sample-3',
+                name: 'Chloe Lim',
+                order: '4-cut photobooth strip set (3 copies)',
+                category: 'photobooth',
+                price: 150,
+                dueDate: new Date().toISOString().split('T')[0],
+                status: 'to be delivered',
+                completed: false,
+                createdAt: Date.now() - 3600000 * 24
+            },
+            {
+                id: 'ord-sample-4',
+                name: 'Bea Cruz',
+                order: 'Pastel lily bouquet fuzzy wire keychain',
+                category: 'fuzzy wire',
+                price: 220,
+                dueDate: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                status: 'delivered',
+                completed: true,
+                createdAt: Date.now() - 3600000 * 48
+            }
+        ];
+
+        const STATUSES = [
+            { key: 'not started', label: 'Not Started', cls: 'bg-cream border-line-strong text-cocoa' },
+            { key: 'almost done', label: 'Almost Done', cls: 'bg-butter-bg border-butter-border text-butter-ink' },
+            { key: 'to be delivered', label: 'To Be Delivered', cls: 'bg-sky-bg border-sky-border text-sky-ink' },
+            { key: 'delivered', label: 'Delivered', cls: 'bg-matcha-bg border-matcha-border text-matcha-ink' }
+        ];
+        const STATUS_MAP = Object.fromEntries(STATUSES.map(s => [s.key, s]));
+
+        // Chiikawa Pastel Category Config
+        const CATEGORIES = [
+            { key: 'all', label: 'All', pillActive: 'bg-ink text-cream border-ink', dot: '' },
+            { key: 'sticker', label: 'Sticker', badge: 'bg-blush-bg border border-blush-border text-blush-ink', pillActive: 'bg-blush-bg border-blush-ink/50 text-blush-ink', dot: 'bg-blush-ink' },
+            { key: 'poster', label: 'Poster', badge: 'bg-sky-bg border border-sky-border text-sky-ink', pillActive: 'bg-sky-bg border-sky-ink/50 text-sky-ink', dot: 'bg-sky-ink' },
+            { key: 'photobooth', label: 'Photobooth', badge: 'bg-butter-bg border border-butter-border text-butter-ink', pillActive: 'bg-butter-bg border-butter-ink/50 text-butter-ink', dot: 'bg-butter-ink' },
+            { key: 'fuzzy wire', label: 'Fuzzy Wire', badge: 'bg-lav-bg border border-lav-border text-lav-ink', pillActive: 'bg-lav-bg border-lav-ink/50 text-lav-ink', dot: 'bg-lav-ink' }
+        ];
+        const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+
+        // App State
+        let orders = [];
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let sortBy = 'due';
+        let pendingDeleteId = null;
+        let showFinished = true;
+        let layoutMode = 'desktop'; // 'phone' | 'ipad' | 'desktop'
+
+        // DOM References
+        const categoryTabsEl = document.getElementById('category-tabs');
+        const tableBody = document.getElementById('orders-table-body');
+        const cardList = document.getElementById('orders-card-list');
+        const desktopWrapper = document.getElementById('desktop-table-wrapper');
+        const finishedSection = document.getElementById('finished-section');
+        const finishedContent = document.getElementById('finished-content');
+        const finishedTableWrapper = document.getElementById('finished-table-wrapper');
+        const finishedCountEl = document.getElementById('finished-count');
+        const finishedToggleBtn = document.getElementById('finished-toggle-btn');
+        const finishedTableBody = document.getElementById('finished-table-body');
+        const finishedCardList = document.getElementById('finished-card-list');
+        const emptyState = document.getElementById('empty-state');
+        const resetFiltersBtn = document.getElementById('reset-filters-btn');
+        const searchInput = document.getElementById('search-input');
+        const sortSelect = document.getElementById('sort-select');
+        const orderModal = document.getElementById('order-modal');
+        const deleteModal = document.getElementById('delete-modal');
+        const clearModal = document.getElementById('clear-modal');
+        const orderForm = document.getElementById('order-form');
+        const modalTitle = document.getElementById('modal-title');
+
+        function applyThemeUI(theme) {
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const sunIcon = document.getElementById('theme-icon-sun');
+            if (moonIcon && sunIcon) {
+                moonIcon.classList.toggle('hidden', theme === 'dark');
+                sunIcon.classList.toggle('hidden', theme !== 'dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const nextTheme = isDark ? 'light' : 'dark';
+            applyThemeUI(nextTheme);
+            try {
+                localStorage.setItem(THEME_KEY, nextTheme);
+            } catch (err) {
+                console.error('Could not save theme preference:', err);
+            }
+            showToast(nextTheme === 'dark' ? 'Desk lamp mode on' : 'Daylight mode on');
+        }
+
+        function setLayoutMode(mode, notify = true) {
+            layoutMode = ['phone', 'ipad', 'desktop'].includes(mode) ? mode : 'desktop';
+            try {
+                localStorage.setItem(LAYOUT_KEY, layoutMode);
+            } catch (err) {
+                console.error('Could not save layout preference:', err);
+            }
+            applyLayoutUI();
+            if (notify) {
+                const labels = { phone: 'Phone layout', ipad: 'iPad layout', desktop: 'Desktop layout' };
+                showToast(labels[layoutMode]);
+            }
+        }
+
+        function applyLayoutUI() {
+            const mainEl = document.getElementById('app-main');
+
+            document.querySelectorAll('.layout-btn').forEach(btn => {
+                const isActive = btn.dataset.layout === layoutMode;
+                btn.classList.toggle('bg-cream', isActive);
+                btn.classList.toggle('text-ink', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+                btn.classList.toggle('text-cocoa', !isActive);
+            });
+
+            if (mainEl) {
+                mainEl.classList.remove('max-w-sm', 'max-w-3xl', 'max-w-5xl');
+                if (layoutMode === 'phone') mainEl.classList.add('max-w-sm');
+                else if (layoutMode === 'ipad') mainEl.classList.add('max-w-3xl');
+                else mainEl.classList.add('max-w-5xl');
+            }
+
+            if (layoutMode === 'phone') {
+                desktopWrapper.className = 'hidden bg-paper border border-line rounded-2xl overflow-hidden';
+                cardList.className = 'grid grid-cols-1 gap-2.5';
+                finishedTableWrapper.className = 'hidden bg-paper/80 border border-line rounded-2xl overflow-hidden';
+                finishedCardList.className = 'grid grid-cols-1 gap-2.5';
+            } else if (layoutMode === 'ipad') {
+                desktopWrapper.className = 'hidden bg-paper border border-line rounded-2xl overflow-hidden';
+                cardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                finishedTableWrapper.className = 'hidden bg-paper/80 border border-line rounded-2xl overflow-hidden';
+                finishedCardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+            } else {
+                desktopWrapper.className = 'block bg-paper border border-line rounded-2xl overflow-hidden';
+                cardList.className = 'hidden';
+                finishedTableWrapper.className = 'block bg-paper/80 border border-line rounded-2xl overflow-hidden';
+                finishedCardList.className = 'hidden';
+            }
+        }
+
+        function normalizeOrderStatus(order) {
+            if (order && order.status && STATUS_MAP[order.status]) return order.status;
+            return order && order.completed ? 'delivered' : 'not started';
+        }
+
+        function toggleFinished() {
+            showFinished = !showFinished;
+            finishedContent.classList.toggle('hidden', !showFinished);
+            finishedToggleBtn.textContent = showFinished ? 'Hide' : 'Show';
+        }
+
+        function init() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            applyThemeUI(currentTheme);
+
+            try {
+                const savedLayout = localStorage.getItem(LAYOUT_KEY);
+                if (savedLayout && ['phone', 'ipad', 'desktop'].includes(savedLayout)) {
+                    layoutMode = savedLayout;
+                } else if (window.innerWidth < 640) {
+                    layoutMode = 'phone';
+                } else if (window.innerWidth < 1024) {
+                    layoutMode = 'ipad';
+                } else {
+                    layoutMode = 'desktop';
+                }
+            } catch (e) {}
+            applyLayoutUI();
+
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored !== null) {
+                    orders = JSON.parse(stored);
+                } else {
+                    orders = [...SAMPLE_ORDERS];
+                    saveOrders();
+                }
+            } catch (err) {
+                console.error('Could not load orders:', err);
+                orders = [...SAMPLE_ORDERS];
+            }
+
+            setupEvents();
+            render();
+        }
+
+        function saveOrders() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            } catch (err) {
+                console.error('Could not save orders:', err);
+            }
+        }
+
+        function setupEvents() {
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                render();
+            });
+
+            sortSelect.addEventListener('change', (e) => {
+                sortBy = e.target.value;
+                render();
+            });
+
+            orderForm.addEventListener('submit', handleFormSubmit);
+
+            document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+                if (pendingDeleteId) {
+                    orders = orders.filter(o => o.id !== pendingDeleteId);
+                    saveOrders();
+                    render();
+                    showToast('Order removed');
+                }
+                closeDeleteModal();
+            });
+
+            [orderModal, deleteModal, clearModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeDeleteModal();
+                    closeClearModal();
+                }
+            });
+        }
+
+        function formatPeso(amount) {
+            const num = Number(amount) || 0;
+            return '₱' + num.toLocaleString('en-PH', {
+                minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function getDueMeta(dateStr, isFinished) {
+            if (isFinished || !dateStr) {
+                return { label: '', textClass: 'text-cocoa' };
+            }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const due = new Date(y, m - 1, d);
+            const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) {
+                return {
+                    label: '<span class="ml-1.5 text-[10px] font-sans font-bold px-1.5 py-0.5 rounded-md bg-blush-bg text-blush-ink border border-blush-border">late</span>',
+                    textClass: 'text-blush-ink font-medium'
+                };
+            }
+            if (diffDays === 0) {
+                return {
+                    label: '<span class="ml-1.5 text-[10px] font-sans font-bold px-1.5 py-0.5 rounded-md bg-butter-bg text-butter-ink border border-butter-border">today</span>',
+                    textClass: 'text-butter-ink font-medium'
+                };
+            }
+            if (diffDays === 1) {
+                return {
+                    label: '<span class="ml-1.5 text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-md bg-cream text-cocoa border border-line">tmrw</span>',
+                    textClass: 'text-ink'
+                };
+            }
+            return { label: '', textClass: 'text-ink' };
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            render();
+        }
+
+        function resetFilters() {
+            activeCategory = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            render();
+        }
+
+        function openModal(orderId = null) {
+            orderForm.reset();
+            if (orderId) {
+                const item = orders.find(o => o.id === orderId);
+                if (!item) return;
+                modalTitle.textContent = 'Edit Order';
+                document.getElementById('order-id').value = item.id;
+                document.getElementById('customer-name').value = item.name;
+                document.getElementById('order-details').value = item.order;
+                document.getElementById('order-price').value = item.price;
+                document.getElementById('order-due-date').value = item.dueDate;
+                document.getElementById('order-status').value = normalizeOrderStatus(item);
+
+                const radio = document.querySelector(`input[name="order-category"][value="${item.category}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                modalTitle.textContent = 'New Order';
+                document.getElementById('order-id').value = '';
+                document.getElementById('cat-sticker').checked = true;
+                document.getElementById('order-status').value = 'not started';
+
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                document.getElementById('order-due-date').value = tomorrow.toISOString().split('T')[0];
+            }
+
+            orderModal.classList.remove('hidden');
+            orderModal.classList.add('flex');
+            setTimeout(() => document.getElementById('customer-name').focus(), 40);
+        }
+
+        function closeModal() {
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+        }
+
+        function openDeleteModal(orderId) {
+            pendingDeleteId = orderId;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        function openClearModal() {
+            if (orders.length === 0) return;
+            clearModal.classList.remove('hidden');
+            clearModal.classList.add('flex');
+        }
+
+        function closeClearModal() {
+            clearModal.classList.add('hidden');
+            clearModal.classList.remove('flex');
+        }
+
+        function confirmClearAll() {
+            orders = [];
+            saveOrders();
+            closeClearModal();
+            render();
+            showToast('All orders cleared');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('order-id').value;
+            const name = document.getElementById('customer-name').value.trim();
+            const orderText = document.getElementById('order-details').value.trim();
+            const category = document.querySelector('input[name="order-category"]:checked')?.value || 'sticker';
+            const price = parseFloat(document.getElementById('order-price').value) || 0;
+            const dueDate = document.getElementById('order-due-date').value;
+            const status = document.getElementById('order-status').value || 'not started';
+            const completed = status === 'delivered';
+
+            if (id) {
+                const idx = orders.findIndex(o => o.id === id);
+                if (idx !== -1) {
+                    orders[idx] = { ...orders[idx], name, order: orderText, category, price, dueDate, status, completed };
+                    showToast(completed ? 'Moved to Finished Orders' : 'Order updated');
+                }
+            } else {
+                orders.unshift({
+                    id: 'ord-' + Date.now(),
+                    name,
+                    order: orderText,
+                    category,
+                    price,
+                    dueDate,
+                    status,
+                    completed,
+                    createdAt: Date.now()
+                });
+                showToast(completed ? 'Added to Finished Orders' : 'Order added!');
+            }
+
+            saveOrders();
+            render();
+            closeModal();
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const item = orders.find(o => o.id === orderId);
+            if (!item || !STATUS_MAP[newStatus]) return;
+            item.status = newStatus;
+            item.completed = newStatus === 'delivered';
+            saveOrders();
+            render();
+            const label = STATUS_MAP[newStatus].label;
+            showToast(newStatus === 'delivered' ? 'Moved to Finished Orders' : `Status: ${label}`);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-ink text-cream px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 border border-ink transition-all duration-200 opacity-0 translate-y-2';
+            toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blush-border"></span><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 220);
+            }, 2000);
+        }
+
+        function renderCategoryTabs() {
+            categoryTabsEl.innerHTML = CATEGORIES.map(cat => {
+                const count = cat.key === 'all'
+                    ? orders.length
+                    : orders.filter(o => o.category === cat.key).length;
+                const isActive = activeCategory === cat.key;
+                const base = 'whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer';
+                const stateClass = isActive
+                    ? cat.pillActive
+                    : 'bg-paper border-line text-cocoa hover:text-ink hover:border-line-strong';
+                const dotHtml = cat.dot && !isActive
+                    ? `<span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>`
+                    : '';
+
+                return `
+                    <button type="button" onclick="setCategory('${cat.key}')" class="${base} ${stateClass}">
+                        ${dotHtml}
+                        <span>${cat.label}</span>
+                        <span class="font-mono text-[11px] opacity-75">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getVisibleOrders() {
+            const filtered = orders.filter(o => {
+                const matchesCat = activeCategory === 'all' || o.category === activeCategory;
+                const matchesSearch = !searchQuery ||
+                    o.name.toLowerCase().includes(searchQuery) ||
+                    o.order.toLowerCase().includes(searchQuery) ||
+                    o.category.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            return filtered.sort((a, b) => {
+                if (sortBy === 'due') {
+                    return (a.dueDate || '').localeCompare(b.dueDate || '');
+                }
+                if (sortBy === 'newest') {
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                }
+                if (sortBy === 'price-high') {
+                    return (Number(b.price) || 0) - (Number(a.price) || 0);
+                }
+                if (sortBy === 'price-low') {
+                    return (Number(a.price) || 0) - (Number(b.price) || 0);
+                }
+                return 0;
+            });
+        }
+
+        function updateSummary() {
+            const total = orders.length;
+            const completed = orders.filter(o => normalizeOrderStatus(o) === 'delivered').length;
+            const pending = total - completed;
+            const earnings = orders.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-earnings').textContent = formatPeso(earnings);
+        }
+
+        function buildStatusSelect(item) {
+            const current = normalizeOrderStatus(item);
+            const meta = STATUS_MAP[current];
+            const options = STATUSES.map(s =>
+                `<option value="${s.key}" ${s.key === current ? 'selected' : ''}>${s.label}</option>`
+            ).join('');
+            return `
+                <select
+                    aria-label="Order status for ${escapeHTML(item.name)}"
+                    onchange="updateOrderStatus('${item.id}', this.value)"
+                    class="text-[11px] font-bold rounded-full px-2.5 py-1 border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blush-border/60 transition ${meta.cls}"
+                >
+                    ${options}
+                </select>
+            `;
+        }
+
+        function appendOrderItem(item, targetTable, targetCards, isFinished = false) {
+            const cat = CATEGORY_MAP[item.category] || { label: item.category, badge: 'bg-cream border border-line text-cocoa' };
+            const due = getDueMeta(item.dueDate, isFinished);
+            const doneFade = isFinished ? 'opacity-65' : '';
+            const strike = isFinished ? 'line-through decoration-cocoa-light' : '';
+            const statusSelect = buildStatusSelect(item);
+
+            // Desktop Table Row
+            const tr = document.createElement('tr');
+            tr.className = `hover:bg-cream/60 transition-colors ${doneFade}`;
+            tr.innerHTML = `
+                <td class="py-3.5 pl-5 pr-3 whitespace-nowrap">
+                    ${statusSelect}
+                </td>
+                <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap ${strike}">
+                    ${escapeHTML(item.name)}
+                </td>
+                <td class="py-3.5 px-4 text-cocoa max-w-xs">
+                    ${escapeHTML(item.order)}
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cat.badge}">
+                        ${cat.label}
+                    </span>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs ${due.textClass}">
+                    ${formatDate(item.dueDate)}${due.label}
+                </td>
+                <td class="py-3.5 px-4 text-right font-mono font-medium text-ink whitespace-nowrap">
+                    ${formatPeso(item.price)}
+                </td>
+                <td class="py-3.5 pl-2 pr-5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-0.5">
+                        <button type="button" onclick="openModal('${item.id}')" title="Edit order" class="p-1.5 rounded-lg text-cocoa-light hover:text-ink hover:bg-line/50 transition">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="openDeleteModal('${item.id}')" title="Delete order" class="p-1.5 rounded-lg text-cocoa-light hover:text-blush-ink hover:bg-blush-bg transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            targetTable.appendChild(tr);
+
+            // Mobile / iPad Card
+            const card = document.createElement('div');
+            card.className = `bg-paper border border-line rounded-2xl p-4 space-y-3 ${doneFade}`;
+            card.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-ink text-sm truncate ${strike}">${escapeHTML(item.name)}</h3>
+                            <p class="text-xs text-cocoa mt-0.5 leading-relaxed">${escapeHTML(item.order)}</p>
+                        </div>
+                        <span class="font-mono font-medium text-sm text-ink shrink-0">${formatPeso(item.price)}</span>
+                    </div>
+                    <div>
+                        ${statusSelect}
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-line/70">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${cat.badge}">
+                            ${cat.label}
+                        </span>
+                        <span class="font-mono text-[11px] ${due.textClass}">
+                            ${formatDate(item.dueDate)}${due.label}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-0.5">
+                        <button type="button" onclick="openModal('${item.id}')" class="p-1.5 rounded-lg text-cocoa-light hover:text-ink transition">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="openDeleteModal('${item.id}')" class="p-1.5 rounded-lg text-cocoa-light hover:text-blush-ink transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            targetCards.appendChild(card);
+        }
+
+        function render() {
+            updateSummary();
+            renderCategoryTabs();
+
+            const visible = getVisibleOrders();
+            const activeOrders = visible.filter(o => normalizeOrderStatus(o) !== 'delivered');
+            const finishedOrders = visible.filter(o => normalizeOrderStatus(o) === 'delivered');
+
+            document.getElementById('showing-label').textContent =
+                `Showing ${visible.length} of ${orders.length} order${orders.length === 1 ? '' : 's'}`;
+
+            tableBody.innerHTML = '';
+            cardList.innerHTML = '';
+            finishedTableBody.innerHTML = '';
+            finishedCardList.innerHTML = '';
+
+            if (activeOrders.length === 0) {
+                desktopWrapper.classList.add('hidden');
+                if (finishedOrders.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    const hasFilters = activeCategory !== 'all' || searchQuery.length > 0;
+                    resetFiltersBtn.classList.toggle('hidden', !hasFilters);
+                } else {
+                    emptyState.classList.add('hidden');
+                }
+            } else {
+                emptyState.classList.add('hidden');
+                applyLayoutUI();
+                activeOrders.forEach(item => appendOrderItem(item, tableBody, cardList, false));
+            }
+
+            if (finishedOrders.length === 0) {
+                finishedSection.classList.add('hidden');
+            } else {
+                finishedSection.classList.remove('hidden');
+                finishedCountEl.textContent = finishedOrders.length;
+                finishedContent.classList.toggle('hidden', !showFinished);
+                finishedToggleBtn.textContent = showFinished ? 'Hide' : 'Show';
+                finishedOrders.forEach(item => appendOrderItem(item, finishedTableBody, finishedCardList, true));
+            }
+
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
