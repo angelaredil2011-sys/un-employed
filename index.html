@@ -623,11 +623,36 @@
                         <input type="date" id="field-due" required class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink focus:outline-none focus:border-ink">
                     </div>
                 </div>
+                <!-- Order Line Items Builder -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-cocoa">Order Items *</label>
+                        <button
+                            type="button"
+                            onclick="addLineItemRow()"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-dock border border-line-strong text-ink hover:bg-paper transition"
+                        >
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            Add Item
+                        </button>
+                    </div>
+                    <div id="line-items-container" class="space-y-2.5"></div>
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-dock/60 border border-line">
+                        <span class="text-xs font-bold uppercase tracking-wider text-cocoa">Order Total</span>
+                        <span id="modal-order-total" class="font-mono font-semibold text-base text-ink">₱0</span>
+                    </div>
+                </div>
 
-                <!-- Advertised by (Optional) -->
-                <div>
-                    <label for="field-advertised" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Advertised by <span class="font-normal lowercase text-cocoa-light">(optional)</span></label>
-                    <input type="text" id="field-advertised" placeholder="e.g., TikTok, IG Reel, friend referral" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
+                <!-- Due Date & Advertised By -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="field-due" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Due Date *</label>
+                        <input type="date" id="field-due" required class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink focus:outline-none focus:border-ink">
+                    </div>
+                    <div>
+                        <label for="field-advertised" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Advertised by</label>
+                        <input type="text" id="field-advertised" placeholder="e.g., TikTok, IG Reel, Friend" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
+                    </div>
                 </div>
 
                 <!-- Status & Payment Status -->
@@ -797,6 +822,7 @@
                 name: row.customer_name,
                 order: row.item_name,
                 category: row.category,
+                items: row.items,
                 price: row.price,
                 dueDate: row.due_date || '',
                 advertisedBy: row.advertised_by || '',
@@ -808,11 +834,15 @@
         }
 
         function toDbRow(item) {
+            const items = normalizeItems(item.items, item.order, item.category, item.price);
+            const totalPrice = getOrderTotal(items);
+            const primary = items[0] || { item: '', category: 'sticker', price: 0 };
             return {
                 customer_name: item.name,
-                item_name: item.order,
-                category: item.category,
-                price: Number(item.price) || 0,
+                item_name: items.length > 1 ? items.map(i => `${i.item} (x${i.qty})`).join(', ') : primary.item,
+                category: primary.category,
+                items: items,
+                price: totalPrice,
                 due_date: item.dueDate || null,
                 status: statusToDb(item.status),
                 payment_status: item.paymentStatus,
@@ -894,8 +924,45 @@
         /* =========================================================
            Data Normalization & Persistence (Zero Preset Orders)
            ========================================================= */
+        function normalizeLineItem(raw, fallbackCategory = 'sticker', fallbackPrice = 0) {
+            const catRaw = String(raw?.category || fallbackCategory || 'sticker').toLowerCase();
+            const category = ['sticker', 'poster', 'photobooth', 'fuzzy wire'].includes(catRaw) ? catRaw : 'sticker';
+            const qty = Math.max(1, Math.floor(Number(raw?.qty) || 1));
+            const price = Math.max(0, Number(raw?.price ?? fallbackPrice) || 0);
+            const item = String(raw?.item ?? raw?.order ?? '').trim();
+            return {
+                id: raw?.id || ('itm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                category,
+                item,
+                qty,
+                price
+            };
+        }
+
+        function normalizeItems(rawItems, legacyOrder = '', legacyCategory = 'sticker', legacyPrice = 0) {
+            if (Array.isArray(rawItems) && rawItems.length > 0) {
+                return rawItems.map(r => normalizeLineItem(r, legacyCategory, 0));
+            }
+            if (String(legacyOrder || '').trim() || Number(legacyPrice) > 0) {
+                return [normalizeLineItem({
+                    item: String(legacyOrder || '').trim() || 'Order item',
+                    category: legacyCategory,
+                    qty: 1,
+                    price: Number(legacyPrice) || 0
+                })];
+            }
+            return [normalizeLineItem({ category: 'sticker', item: '', qty: 1, price: 0 })];
+        }
+
+        function getOrderTotal(items) {
+            const list = Array.isArray(items) ? items : [];
+            const sum = list.reduce((acc, it) => acc + ((Math.max(1, Number(it.qty) || 1)) * (Number(it.price) || 0)), 0);
+            return Math.round(sum * 100) / 100;
+        }
+
         function normalizeOrder(item) {
-            const price = Number(item.price) || 0;
+            const items = normalizeItems(item.items, item.order, item.category, item.price);
+            const price = getOrderTotal(items);
             let status = (item.status || '').toLowerCase();
             if (!['not started', 'almost done', 'to be delivered', 'delivered'].includes(status)) {
                 status = item.completed ? 'delivered' : 'not started';
@@ -915,12 +982,12 @@
                 amountPaid = Math.round(price * 0.5 * 100) / 100;
             }
 
-            const category = (item.category || 'sticker').toLowerCase();
             return {
                 id: item.id || ('ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
                 name: String(item.name || '').trim(),
-                order: String(item.order || '').trim(),
-                category: ['sticker', 'poster', 'photobooth', 'fuzzy wire'].includes(category) ? category : 'sticker',
+                items,
+                order: items.map(i => i.item).filter(Boolean).join(', '),
+                category: items[0]?.category || 'sticker',
                 price: price,
                 dueDate: item.dueDate || new Date().toISOString().split('T')[0],
                 advertisedBy: String(item.advertisedBy || '').trim(),
@@ -1198,13 +1265,17 @@
         function getFilteredSorted(list) {
             const q = searchQuery.trim().toLowerCase();
             const filtered = list.filter(item => {
-                const matchCat = activeCategory === 'all' || item.category === activeCategory;
+                const items = normalizeItems(item.items, item.order, item.category, item.price);
+                const matchCat = activeCategory === 'all' || items.some(it => it.category === activeCategory);
                 if (!matchCat) return false;
                 if (!q) return true;
+                const itemMatches = items.some(it =>
+                    it.item.toLowerCase().includes(q) || it.category.toLowerCase().includes(q)
+                );
                 return (
                     item.name.toLowerCase().includes(q) ||
                     item.order.toLowerCase().includes(q) ||
-                    item.category.toLowerCase().includes(q) ||
+                    itemMatches ||
                     (item.advertisedBy && item.advertisedBy.toLowerCase().includes(q))
                 );
             });
@@ -1242,9 +1313,17 @@
             const cats = CATEGORIES.filter(c => c.key !== 'all');
 
             el.innerHTML = cats.map(cat => {
-                const items = orders.filter(o => o.category === cat.key);
-                const count = items.length;
-                const catTotal = items.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+                let count = 0;
+                let catTotal = 0;
+                orders.forEach(o => {
+                    const items = normalizeItems(o.items, o.order, o.category, o.price);
+                    items.forEach(it => {
+                        if (it.category === cat.key) {
+                            count += Math.max(1, Number(it.qty) || 1);
+                            catTotal += (Math.max(1, Number(it.qty) || 1)) * (Number(it.price) || 0);
+                        }
+                    });
+                });
                 const pct = totalEarnings > 0 ? Math.round((catTotal / totalEarnings) * 100) : 0;
                 const isActive = activeCategory === cat.key;
                 const borderCls = isActive ? 'border-ink ring-1 ring-ink' : cat.widgetBorder;
@@ -1278,7 +1357,7 @@
             el.innerHTML = CATEGORIES.map(cat => {
                 const count = cat.key === 'all'
                     ? orders.length
-                    : orders.filter(o => o.category === cat.key).length;
+                    : orders.filter(o => normalizeItems(o.items, o.order, o.category, o.price).some(it => it.category === cat.key)).length;
                 const isActive = activeCategory === cat.key;
                 const activeCls = isActive
                     ? 'bg-paper text-ink border-ink shadow-sm'
@@ -1315,11 +1394,13 @@
         }
 
         function buildPaymentSelect(item) {
-            const style = PAYMENT_STYLES[item.paymentStatus] || PAYMENT_STYLES['unpaid'];
-            const balance = getRemainingBalance(item);
-            const balanceHtml = balance > 0
-                ? `<div class="font-mono text-[10px] font-semibold text-blush-ink mt-1 pl-1">${formatPeso(balance)} left</div>`
-                : '';
+            const style = PAYMENT_STYLES[item.paymentStatus] || PAYMENT_STYLES.unpaid;
+            const remaining = getRemainingBalance(item);
+            const balanceHint = item.paymentStatus === 'downpayment' && remaining > 0
+                ? `<div class="text-[10px] font-mono text-butter-ink mt-1">${formatPeso(remaining)} left</div>`
+                : item.paymentStatus === 'unpaid' && remaining > 0
+                    ? `<div class="text-[10px] font-mono text-blush-ink mt-1">${formatPeso(remaining)} left</div>`
+                    : '';
 
             return `
                 <div>
@@ -1332,13 +1413,40 @@
                         <option value="downpayment" ${item.paymentStatus === 'downpayment' ? 'selected' : ''}>50% DP</option>
                         <option value="paid" ${item.paymentStatus === 'paid' ? 'selected' : ''}>Paid</option>
                     </select>
-                    ${balanceHtml}
+                    ${balanceHint}
+                </div>
+            `;
+        }
+
+        function buildItemsListHtml(item, compact = false) {
+            const items = normalizeItems(item.items, item.order, item.category, item.price);
+            return `
+                <div class="space-y-1.5">
+                    ${items.map(it => {
+                        const cat = getCategoryMeta(it.category);
+                        const qty = Math.max(1, Number(it.qty) || 1);
+                        const sub = qty * (Number(it.price) || 0);
+                        return `
+                            <div class="flex items-center justify-between gap-2 ${compact ? 'text-xs' : 'text-[13px]'}">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${cat.pill} shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
+                                        ${cat.label}
+                                    </span>
+                                    <span class="font-mono text-[11px] text-cocoa shrink-0">x${qty}</span>
+                                    <span class="text-ink truncate">${escapeHtml(it.item || 'Untitled item')}</span>
+                                </div>
+                                <span class="font-mono text-[11px] font-semibold text-cocoa shrink-0">${formatPeso(sub)}</span>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             `;
         }
 
         function buildTableRow(item, isFinished) {
-            const cat = getCategoryMeta(item.category);
+            const items = normalizeItems(item.items, item.order, item.category, item.price);
+            const primaryCat = getCategoryMeta(items[0]?.category || 'sticker');
             const due = getDueInfo(item.dueDate, isFinished);
             const advHtml = item.advertisedBy
                 ? `<div class="text-[11px] text-cocoa-light mt-0.5 truncate max-w-[180px]">Advertised by: ${escapeHtml(item.advertisedBy)}</div>`
@@ -1347,22 +1455,22 @@
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-dock/30 transition';
             tr.innerHTML = `
-                <td class="py-3 pl-5 pr-3 align-middle">${buildStatusSelect(item)}</td>
-                <td class="py-3 px-3 align-middle">
+                <td class="py-3 pl-5 pr-3 align-top">${buildStatusSelect(item)}</td>
+                <td class="py-3 px-3 align-top">
                     <div class="font-semibold text-ink">${escapeHtml(item.name)}</div>
                     ${advHtml}
                 </td>
-                <td class="py-3 px-3 align-middle text-ink/90">${escapeHtml(item.order)}</td>
-                <td class="py-3 px-3 align-middle">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border-[1.5px] ${cat.pill}">
-                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
-                        ${cat.label}
+                <td class="py-3 px-3 align-top min-w-[220px]">${buildItemsListHtml(item, true)}</td>
+                <td class="py-3 px-3 align-top">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border-[1.5px] ${primaryCat.pill}">
+                        <span class="w-1.5 h-1.5 rounded-full ${primaryCat.dot}"></span>
+                        ${items.length > 1 ? `${items.length} items` : primaryCat.label}
                     </span>
                 </td>
-                <td class="py-3 px-3 align-middle whitespace-nowrap text-xs font-medium text-cocoa">${due.text}${due.badge}</td>
-                <td class="py-3 px-3 align-middle">${buildPaymentSelect(item)}</td>
-                <td class="py-3 px-3 align-middle text-right font-mono font-semibold text-ink whitespace-nowrap">${formatPeso(item.price)}</td>
-                <td class="py-3 pl-2 pr-5 align-middle text-right whitespace-nowrap">
+                <td class="py-3 px-3 align-top whitespace-nowrap text-xs font-medium text-cocoa">${due.text}${due.badge}</td>
+                <td class="py-3 px-3 align-top">${buildPaymentSelect(item)}</td>
+                <td class="py-3 px-3 align-top text-right font-mono font-semibold text-ink whitespace-nowrap">${formatPeso(item.price)}</td>
+                <td class="py-3 pl-2 pr-5 align-top text-right whitespace-nowrap">
                     <div class="inline-flex items-center gap-1">
                         <button type="button" onclick="openModal('${item.id}')" aria-label="Edit order" class="p-1.5 rounded-xl text-cocoa hover:text-ink hover:bg-dock transition">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -1377,7 +1485,8 @@
         }
 
         function buildOrderCard(item, isFinished) {
-            const cat = getCategoryMeta(item.category);
+            const items = normalizeItems(item.items, item.order, item.category, item.price);
+            const cat = getCategoryMeta(items[0]?.category || 'sticker');
             const due = getDueInfo(item.dueDate, isFinished);
             const advHtml = item.advertisedBy
                 ? `<p class="text-[11px] text-cocoa-light mt-0.5 truncate">Advertised by: ${escapeHtml(item.advertisedBy)}</p>`
@@ -1387,10 +1496,10 @@
             card.className = `widget-card ${cat.widgetBorder} p-4 space-y-3 ${isFinished ? 'opacity-90' : ''}`;
             card.innerHTML = `
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
                         <h3 class="font-bold text-ink truncate">${escapeHtml(item.name)}</h3>
                         ${advHtml}
-                        <p class="text-sm text-cocoa mt-1">${escapeHtml(item.order)}</p>
+                        <div class="mt-2">${buildItemsListHtml(item, true)}</div>
                     </div>
                     <span class="font-mono font-semibold text-base text-ink shrink-0">${formatPeso(item.price)}</span>
                 </div>
@@ -1486,12 +1595,92 @@
         }
 
         /* =========================================================
-           Add / Edit Modal Logic
+           Add / Edit Modal Logic (Multi-Item Builder)
            ========================================================= */
+        function createLineItemRowHtml(it) {
+            const safeId = escapeHtml(it.id || ('itm_' + Math.random().toString(36).slice(2, 7)));
+            const qty = Math.max(1, Number(it.qty) || 1);
+            const price = Math.max(0, Number(it.price) || 0);
+            const itemName = escapeHtml(it.item || '');
+            return `
+                <div data-line-id="${safeId}" class="p-3 rounded-2xl bg-dock/40 border-[1.5px] border-line-strong space-y-2">
+                    <div class="flex items-center gap-2">
+                        <select class="line-category px-2.5 py-1.5 bg-paper border border-line-strong rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-ink cursor-pointer" onchange="recalculateModalTotal()">
+                            <option value="sticker" ${it.category === 'sticker' ? 'selected' : ''}>Sticker</option>
+                            <option value="poster" ${it.category === 'poster' ? 'selected' : ''}>Poster</option>
+                            <option value="photobooth" ${it.category === 'photobooth' ? 'selected' : ''}>Photobooth</option>
+                            <option value="fuzzy wire" ${it.category === 'fuzzy wire' ? 'selected' : ''}>Fuzzy Wire</option>
+                        </select>
+                        <input type="text" value="${itemName}" required placeholder="Item name (e.g., Die-cut sticker)" class="line-item flex-1 min-w-0 px-3 py-1.5 bg-paper border border-line-strong rounded-xl text-xs text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
+                        <button type="button" onclick="removeLineItemRow('${safeId}')" aria-label="Remove item" class="p-1.5 rounded-xl text-cocoa hover:text-blush-ink hover:bg-blush-bg transition shrink-0">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-cocoa-light mb-0.5">Qty</label>
+                            <input type="number" min="1" step="1" value="${qty}" required oninput="recalculateModalTotal()" class="line-qty w-full px-2.5 py-1.5 bg-paper border border-line-strong rounded-xl font-mono text-xs text-ink focus:outline-none focus:border-ink">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-cocoa-light mb-0.5">Unit Price (₱)</label>
+                            <input type="number" min="0" step="0.01" value="${price}" required oninput="recalculateModalTotal()" class="line-price w-full px-2.5 py-1.5 bg-paper border border-line-strong rounded-xl font-mono text-xs text-ink focus:outline-none focus:border-ink">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLineItemsBuilder(items) {
+            const container = document.getElementById('line-items-container');
+            const list = Array.isArray(items) && items.length > 0
+                ? items
+                : [normalizeLineItem({ category: 'sticker', item: '', qty: 1, price: 0 })];
+            container.innerHTML = list.map(createLineItemRowHtml).join('');
+            if (window.lucide) lucide.createIcons();
+            recalculateModalTotal();
+        }
+
+        function addLineItemRow() {
+            const container = document.getElementById('line-items-container');
+            const newRow = normalizeLineItem({ category: 'poster', item: '', qty: 1, price: 0 });
+            container.insertAdjacentHTML('beforeend', createLineItemRowHtml(newRow));
+            if (window.lucide) lucide.createIcons();
+            recalculateModalTotal();
+        }
+
+        function removeLineItemRow(lineId) {
+            const container = document.getElementById('line-items-container');
+            const rows = container.querySelectorAll('[data-line-id]');
+            if (rows.length <= 1) return;
+            const target = container.querySelector(`[data-line-id="${lineId}"]`);
+            if (target) target.remove();
+            recalculateModalTotal();
+        }
+
+        function collectModalLineItems() {
+            const container = document.getElementById('line-items-container');
+            const rows = Array.from(container.querySelectorAll('[data-line-id]'));
+            return rows.map(row => normalizeLineItem({
+                id: row.getAttribute('data-line-id'),
+                category: row.querySelector('.line-category')?.value || 'sticker',
+                item: row.querySelector('.line-item')?.value || '',
+                qty: row.querySelector('.line-qty')?.value || 1,
+                price: row.querySelector('.line-price')?.value || 0
+            }));
+        }
+
+        function recalculateModalTotal() {
+            const items = collectModalLineItems();
+            const total = getOrderTotal(items);
+            const totalEl = document.getElementById('modal-order-total');
+            if (totalEl) totalEl.textContent = formatPeso(total);
+            updateDpBalancePreview();
+        }
+
         function handlePaymentModalChange() {
             const payment = document.getElementById('field-payment').value;
             const wrapper = document.getElementById('dp-field-wrapper');
-            const price = Number(document.getElementById('field-price').value) || 0;
+            const price = getOrderTotal(collectModalLineItems());
             const paidInput = document.getElementById('field-amount-paid');
 
             if (payment === 'downpayment') {
@@ -1506,7 +1695,7 @@
         }
 
         function updateDpBalancePreview() {
-            const price = Number(document.getElementById('field-price').value) || 0;
+            const price = getOrderTotal(collectModalLineItems());
             const paid = Number(document.getElementById('field-amount-paid').value) || 0;
             const remaining = Math.max(0, Math.round((price - paid) * 100) / 100);
             document.getElementById('dp-balance-preview').textContent = `${formatPeso(remaining)} left`;
@@ -1524,11 +1713,10 @@
                 title.textContent = 'Edit Order';
                 document.getElementById('field-id').value = item.id;
                 document.getElementById('field-name').value = item.name;
-                document.getElementById('field-order').value = item.order;
-                document.getElementById('field-category').value = item.category;
-                document.getElementById('field-price').value = item.price;
+                renderLineItemsBuilder(normalizeItems(item.items, item.order, item.category, item.price));
                 document.getElementById('field-due').value = item.dueDate;
-                document.getElementById('field-advertised').value = item.advertisedBy || '';
+                const advEl = document.getElementById('field-advertised');
+                if (advEl) advEl.value = item.advertisedBy || '';
                 document.getElementById('field-status').value = item.status;
                 document.getElementById('field-payment').value = item.paymentStatus;
                 document.getElementById('field-amount-paid').value = item.amountPaid || '';
@@ -1536,6 +1724,7 @@
             } else {
                 title.textContent = 'New Order';
                 document.getElementById('field-id').value = '';
+                renderLineItemsBuilder([normalizeLineItem({ category: 'sticker', item: '', qty: 1, price: 0 })]);
                 document.getElementById('field-due').value = new Date().toISOString().split('T')[0];
                 document.getElementById('field-status').value = 'not started';
                 document.getElementById('field-payment').value = 'unpaid';
@@ -1557,7 +1746,8 @@
         document.getElementById('order-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('field-id').value;
-            const price = Math.max(0, Number(document.getElementById('field-price').value) || 0);
+            const items = collectModalLineItems();
+            const price = getOrderTotal(items);
             const paymentStatus = document.getElementById('field-payment').value;
             let amountPaid = 0;
 
@@ -1571,8 +1761,7 @@
             const payload = normalizeOrder({
                 id: id || ('ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
                 name: document.getElementById('field-name').value,
-                order: document.getElementById('field-order').value,
-                category: document.getElementById('field-category').value,
+                items: items,
                 price: price,
                 dueDate: document.getElementById('field-due').value,
                 advertisedBy: document.getElementById('field-advertised').value,
