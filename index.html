@@ -3,27 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>un/employed — cozy order log</title>
+    <title>un/employed — Cozy Order Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Quicksand, Nunito, and JetBrains Mono for crisp prices/dates -->
+    <!-- Fonts: Quicksand (rounded display), Inter (crisp UI), JetBrains Mono (tabular ₱ prices) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['Quicksand', 'sans-serif'],
-                        sans: ['Nunito', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Quicksand', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
                     },
                     colors: {
                         cream: 'var(--bg-cream)',
                         paper: 'var(--bg-paper)',
+                        dock: 'var(--bg-dock)',
                         line: 'var(--border-line)',
                         'line-strong': 'var(--border-line-strong)',
                         ink: 'var(--text-ink)',
@@ -49,159 +51,116 @@
             }
         }
     </script>
+
     <style>
-        /* Theme Tokens: Light Cream Stationery & Cozy Late-Night Cocoa */
+        /* =========================================================
+           Theme Tokens: Chiikawa iOS Widget Home Screen Palette
+           ========================================================= */
         :root {
-            --bg-cream: #FFFDF9;
+            --bg-cream: #FCFAF8;
             --bg-paper: #FFFFFF;
-            --bg-elevated: #FAF5EE;
-            --dot-color: #EFE6DC;
-            --border-line: #EFE6DC;
-            --border-line-strong: #E2D4C5;
-            --text-ink: #4A3F35;
-            --text-cocoa: #8C7B6B;
-            --text-cocoa-light: #B5A495;
-            --btn-primary-bg: #4A3F35;
-            --btn-primary-text: #FFFDF9;
-            --btn-primary-hover: #3A3028;
+            --bg-dock: #ECEAE8;
+            --dot-color: rgba(74, 60, 53, 0.055);
+            --border-line: #E3DDD8;
+            --border-line-strong: #CFC5BE;
+            --text-ink: #4A3C35;
+            --text-cocoa: #7B685E;
+            --text-cocoa-light: #A4948B;
+            --btn-primary-bg: #4A3C35;
+            --btn-primary-text: #FFFFFF;
+            --btn-primary-hover: #3A2E28;
 
-            --blush-bg: #FFF2F6;
-            --blush-border: #FFD6E0;
-            --blush-ink: #C45B82;
+            /* Chiikawa Pink */
+            --blush-bg: #FFF5F7;
+            --blush-border: #F4B8C4;
+            --blush-ink: #C45D76;
 
-            --sky-bg: #F0F7FF;
-            --sky-border: #D6ECFF;
-            --sky-ink: #4A7FB5;
+            /* Hachiware Blue */
+            --sky-bg: #F2F8FB;
+            --sky-border: #8FB4C7;
+            --sky-ink: #48738A;
 
-            --butter-bg: #FFFAEA;
-            --butter-border: #F7E5A8;
-            --butter-ink: #9E7408;
+            /* Usagi Butter Yellow */
+            --butter-bg: #FFFDF0;
+            --butter-border: #F2DF9B;
+            --butter-ink: #9A781F;
 
-            --lav-bg: #F6F2FC;
-            --lav-border: #E3D7F5;
-            --lav-ink: #7357A6;
+            /* Lavender (Fuzzy Wire / To Be Delivered) */
+            --lav-bg: #F7F4FC;
+            --lav-border: #D2C3EB;
+            --lav-ink: #6D5499;
 
-            --matcha-bg: #F0F8F2;
-            --matcha-border: #CBE5D2;
-            --matcha-ink: #3E7A52;
+            /* Matcha (Delivered / Paid) */
+            --matcha-bg: #F2F9F4;
+            --matcha-border: #B9DEC3;
+            --matcha-ink: #3B734D;
         }
 
         [data-theme="dark"] {
             --bg-cream: #1C1917;
-            --bg-paper: #26221F;
-            --bg-elevated: #2F2A26;
-            --dot-color: rgba(245, 235, 224, 0.06);
-            --border-line: #3D3631;
-            --border-line-strong: #524840;
-            --text-ink: #F5EFE6;
-            --text-cocoa: #B5ABA0;
-            --text-cocoa-light: #8A7F75;
-            --btn-primary-bg: #F5EFE6;
+            --bg-paper: #262220;
+            --bg-dock: #312C29;
+            --dot-color: rgba(244, 237, 232, 0.05);
+            --border-line: #3C3531;
+            --border-line-strong: #544A44;
+            --text-ink: #F4EDE8;
+            --text-cocoa: #B5A8A0;
+            --text-cocoa-light: #8A7D75;
+            --btn-primary-bg: #F4EDE8;
             --btn-primary-text: #1C1917;
-            --btn-primary-hover: #E8DFD3;
+            --btn-primary-hover: #E6DDD6;
 
-            --blush-bg: rgba(255, 182, 204, 0.14);
-            --blush-border: rgba(255, 182, 204, 0.28);
-            --blush-ink: #F7B5CD;
+            /* Dark-adapted Pastel Tokens */
+            --blush-bg: rgba(184, 125, 138, 0.16);
+            --blush-border: #B87D8A;
+            --blush-ink: #F4B8C4;
 
-            --sky-bg: rgba(162, 208, 255, 0.14);
-            --sky-border: rgba(162, 208, 255, 0.28);
-            --sky-ink: #A8D4FF;
+            --sky-bg: rgba(107, 139, 156, 0.16);
+            --sky-border: #6B8B9C;
+            --sky-ink: #A3C6D8;
 
-            --butter-bg: rgba(247, 224, 138, 0.14);
-            --butter-border: rgba(247, 224, 138, 0.28);
-            --butter-ink: #F7DF8A;
+            --butter-bg: rgba(184, 164, 100, 0.16);
+            --butter-border: #B8A464;
+            --butter-ink: #F2DF9B;
 
-            --lav-bg: rgba(203, 182, 240, 0.14);
-            --lav-border: rgba(203, 182, 240, 0.28);
-            --lav-ink: #D2C0F2;
+            --lav-bg: rgba(168, 146, 204, 0.16);
+            --lav-border: #8B7AA8;
+            --lav-ink: #D2C3EB;
 
-            --matcha-bg: rgba(154, 214, 174, 0.14);
-            --matcha-border: rgba(154, 214, 174, 0.28);
-            --matcha-ink: #A3DFB8;
+            --matcha-bg: rgba(124, 179, 141, 0.16);
+            --matcha-border: #6B9979;
+            --matcha-ink: #B2DEC0;
         }
 
-        /* Delicate stationery paper texture via subtle dot grid */
+        /* Crisp warm-white canvas with subtle dot grid */
         body {
             background-color: var(--bg-cream);
-            background-image: radial-gradient(var(--dot-color) 0.75px, transparent 0.75px);
+            background-image: radial-gradient(var(--dot-color) 0.9px, transparent 0.9px);
             background-size: 24px 24px;
             color: var(--text-ink);
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Smooth theme transitions on surfaces, borders, and text */
-        header, section, div, tr, button, input, textarea, select, label {
-            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        /* Rounded iOS Widget Cards */
+        .widget-card {
+            background-color: var(--bg-paper);
+            border-radius: 22px;
+            border-width: 2.5px;
+            border-style: solid;
+        }
+        .widget-pink { border-color: var(--blush-border); }
+        .widget-blue { border-color: var(--sky-border); }
+        .widget-yellow { border-color: var(--butter-border); }
+        .widget-cocoa { border-color: var(--border-line-strong); }
+
+        /* Soft iOS Pill Dock */
+        .ios-dock {
+            background-color: var(--bg-dock);
+            border-radius: 22px;
+            border: 1.5px solid var(--border-line);
         }
 
-        /* Keep SVG mascots crisp in dark mode */
-        [data-theme="dark"] svg.mascot-svg rect,
-        [data-theme="dark"] svg.mascot-svg circle[fill="#FFFFFF"],
-        [data-theme="dark"] svg.mascot-svg ellipse[fill="#FFFFFF"],
-        [data-theme="dark"] svg.mascot-svg path[fill="#FFFFFF"] {
-            fill: #2F2A26;
-        }
-        [data-theme="dark"] svg.mascot-svg [stroke="#4A3F35"] {
-            stroke: #F5EFE6;
-        }
-        [data-theme="dark"] svg.mascot-svg [fill="#4A3F35"] {
-            fill: #F5EFE6;
-        }
-        [data-theme="dark"] svg.mascot-svg [stroke="#8C7B6B"] {
-            stroke: #B5ABA0;
-        }
-        [data-theme="dark"] svg.mascot-svg ellipse[fill="#FFD6E0"] {
-            fill: rgba(247, 181, 205, 0.55);
-        }
-
-        /* Quiet custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-line-strong);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--text-cocoa-light);
-        }
-
-        /* Restrained tactile modal entrance */
-        @keyframes softPop {
-            from { opacity: 0; transform: translateY(6px) scale(0.985); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-soft-pop {
-            animation: softPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        /* Hide scrollbars on horizontal pill strip */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Clean custom radio pill selection inside modal */
-        .cat-radio:checked + label {
-            border-color: var(--text-ink);
-            background-color: var(--bg-cream);
-            box-shadow: 0 0 0 1px var(--text-ink);
-        }
-
-        /* Ensure native date picker icon adapts cleanly in dark mode */
-        [data-theme="dark"] input[type="date"] {
-            color-scheme: dark;
-        }
-
-        /* Primary button adaptive styling */
+        /* Primary Button */
         .btn-primary {
             background-color: var(--btn-primary-bg);
             color: var(--btn-primary-text);
@@ -209,68 +168,94 @@
         }
         .btn-primary:hover {
             background-color: var(--btn-primary-hover);
+            border-color: var(--btn-primary-hover);
+        }
+
+        /* Smooth theme transitions */
+        header, main, section, div, tr, button, input, select {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Keep SVG mascots crisp in dark mode */
+        [data-theme="dark"] svg.mascot-svg [fill="#FFFFFF"] { fill: #2E2825; }
+        [data-theme="dark"] svg.mascot-svg [fill="#FFF6C7"] { fill: #4A422B; }
+        [data-theme="dark"] svg.mascot-svg [fill="#8FB4C7"] { fill: #6B8B9C; }
+        [data-theme="dark"] svg.mascot-svg [stroke="#4A3C35"] { stroke: #F4EDE8; }
+        [data-theme="dark"] svg.mascot-svg [fill="#4A3C35"] { fill: #F4EDE8; }
+        [data-theme="dark"] svg.mascot-svg [stroke="#F4B8C4"] { stroke: rgba(244, 184, 196, 0.85); }
+
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Soft pop animation for modals */
+        @keyframes softPop {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-soft-pop { animation: softPop 0.18s ease-out forwards; }
+
+        /* Ensure inline pill selects align neatly */
+        select.pill-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-position: right 0.45rem center;
+            background-repeat: no-repeat;
+            background-size: 0.7rem 0.7rem;
+            padding-right: 1.45rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237B685E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
+        [data-theme="dark"] select.pill-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B5A8A0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         }
     </style>
-    <!-- Apply saved theme immediately before body renders to prevent flash -->
-    <script>
-        (function () {
-            try {
-                const saved = localStorage.getItem('unemployed_theme');
-                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                const theme = saved || (prefersDark ? 'dark' : 'light');
-                if (theme === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col font-sans antialiased">
 
-    <!-- Header: Clean, airy, stationery masthead -->
-    <header class="bg-cream/90 backdrop-blur-sm border-b border-line sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <!-- Minimalist Chiikawa-inspired round friend SVG emblem -->
-                <div class="w-11 h-11 rounded-2xl bg-blush-bg border border-blush-border flex items-center justify-center shrink-0">
+    <!-- Header Masthead -->
+    <header class="bg-cream/90 backdrop-blur-sm border-b-2 border-line sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <!-- Brand + Chiikawa SVG Badge -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-[16px] bg-paper border-[2.5px] border-blush-border flex items-center justify-center shrink-0">
                     <svg viewBox="0 0 48 48" class="w-8 h-8 mascot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <circle cx="13" cy="14" r="5" fill="#FFFFFF" stroke="#4A3F35" stroke-width="2.2"/>
-                        <circle cx="35" cy="14" r="5" fill="#FFFFFF" stroke="#4A3F35" stroke-width="2.2"/>
-                        <rect x="8" y="13" width="32" height="26" rx="13" fill="#FFFFFF" stroke="#4A3F35" stroke-width="2.2"/>
-                        <ellipse cx="15" cy="27.5" rx="3.2" ry="1.8" fill="#FFD6E0"/>
-                        <ellipse cx="33" cy="27.5" rx="3.2" ry="1.8" fill="#FFD6E0"/>
-                        <circle cx="18.5" cy="24" r="1.9" fill="#4A3F35"/>
-                        <circle cx="29.5" cy="24" r="1.9" fill="#4A3F35"/>
-                        <path d="M21.5 27.5C22.3 29 25.7 29 26.5 27.5" stroke="#4A3F35" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M39 7L39.8 9.2L42 10L39.8 10.8L39 13L38.2 10.8L36 10L38.2 9.2L39 7Z" fill="#E87EA1"/>
+                        <circle cx="13" cy="14" r="5" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                        <circle cx="35" cy="14" r="5" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                        <rect x="8" y="13" width="32" height="26" rx="13" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                        <path d="M12.5 27.5L13.5 25.5M15 27.5L16 25.5M17.5 27.5L18.5 25.5" stroke="#F4B8C4" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M30 27.5L31 25.5M32.5 27.5L33.5 25.5M35 27.5L36 25.5" stroke="#F4B8C4" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="19" cy="23.5" r="2" fill="#4A3C35"/>
+                        <circle cx="29" cy="23.5" r="2" fill="#4A3C35"/>
+                        <path d="M21.8 27C22.6 28.6 25.4 28.6 26.2 27" stroke="#4A3C35" stroke-width="1.9" stroke-linecap="round"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-baseline gap-2">
-                        <h1 class="font-display font-bold text-2xl leading-none tracking-tight text-ink">
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-xl sm:text-2xl leading-none tracking-tight text-ink">
                             un/employed
                         </h1>
-                        <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-butter-bg border border-butter-border text-butter-ink">
-                            weeding &amp; orders
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-dock border border-line text-[10px] font-bold text-cocoa">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blush-border"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-border"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-butter-border"></span>
+                            orders
                         </span>
                     </div>
-                    <p class="text-xs text-cocoa mt-1 truncate">
-                        Cozy order log
-                    </p>
+                    <p class="text-[11px] sm:text-xs text-cocoa mt-0.5 truncate">Cozy order log</p>
                 </div>
             </div>
 
-            <!-- Right actions -->
+            <!-- Right Controls: Layout Switcher, Dark Mode, Add Button -->
             <div class="flex items-center gap-2 shrink-0">
-                <!-- Device Layout Switcher (Phone / iPad / Desktop) -->
-                <div class="inline-flex items-center p-1 rounded-xl bg-paper border border-line" role="group" aria-label="Layout mode">
+                <!-- Phone / iPad / Desktop Switcher -->
+                <div class="inline-flex items-center p-1 rounded-[16px] bg-dock border border-line" role="group" aria-label="Layout mode">
                     <button
                         type="button"
                         data-layout="phone"
                         onclick="setLayoutMode('phone')"
                         title="Phone layout"
                         aria-label="Phone layout"
-                        class="layout-btn p-1.5 rounded-lg text-cocoa hover:text-ink transition"
+                        class="layout-btn p-1.5 rounded-xl text-cocoa hover:text-ink transition"
                     >
                         <i data-lucide="smartphone" class="w-4 h-4"></i>
                     </button>
@@ -280,7 +265,7 @@
                         onclick="setLayoutMode('ipad')"
                         title="iPad layout"
                         aria-label="iPad layout"
-                        class="layout-btn p-1.5 rounded-lg text-cocoa hover:text-ink transition"
+                        class="layout-btn p-1.5 rounded-xl text-cocoa hover:text-ink transition"
                     >
                         <i data-lucide="tablet" class="w-4 h-4"></i>
                     </button>
@@ -290,92 +275,154 @@
                         onclick="setLayoutMode('desktop')"
                         title="Desktop layout"
                         aria-label="Desktop layout"
-                        class="layout-btn p-1.5 rounded-lg text-cocoa hover:text-ink transition"
+                        class="layout-btn p-1.5 rounded-xl text-cocoa hover:text-ink transition"
                     >
                         <i data-lucide="monitor" class="w-4 h-4"></i>
                     </button>
                 </div>
 
-                <!-- Dark mode toggle -->
+                <!-- Dark Mode Toggle -->
                 <button
                     type="button"
                     id="theme-toggle-btn"
                     onclick="toggleTheme()"
                     aria-label="Toggle dark mode"
-                    title="Toggle cozy dark mode"
-                    class="w-9 h-9 rounded-xl bg-paper border border-line hover:border-line-strong text-cocoa hover:text-ink flex items-center justify-center transition active:scale-[0.96]"
+                    title="Toggle dark mode"
+                    class="w-9 h-9 rounded-[14px] bg-paper border-2 border-line-strong hover:border-ink/40 text-cocoa hover:text-ink flex items-center justify-center transition active:scale-[0.96]"
                 >
                     <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
                     <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden"></i>
                 </button>
 
-                <!-- Add Order button -->
+                <!-- New Order Button -->
                 <button
                     type="button"
                     onclick="openModal()"
-                    class="btn-primary inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border transition-colors active:scale-[0.98]"
+                    class="btn-primary inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-[14px] border-2 transition active:scale-[0.98]"
                 >
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">New Order</span>
-                    <span class="sm:hidden">Add</span>
+                    <span class="hidden sm:inline">Add Order</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main id="app-main" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 transition-all duration-200">
+    <!-- Main Container (Width controlled by Layout Switcher) -->
+    <main id="app-main" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 transition-all duration-200">
 
-        <!-- Restrained Summary Strip (single unified paper card with hairlines) -->
-        <section aria-label="Order Summary" class="bg-paper border border-line rounded-2xl overflow-hidden">
-            <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-line">
-                <div class="p-4 sm:px-6 sm:py-5 border-r border-line md:border-r-0">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa">Total Orders</p>
-                    <p id="stat-total" class="font-mono font-medium text-2xl text-ink mt-1">0</p>
+        <!-- Summary Widgets Section -->
+        <section aria-label="Order Summary" class="space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <!-- Total Orders (Warm Cocoa) -->
+                <div class="widget-card widget-cocoa p-4 sm:p-5 flex flex-col justify-between min-h-[104px]">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-cocoa">Total Orders</p>
+                        <span class="w-6 h-6 rounded-full bg-dock border border-line flex items-center justify-center shrink-0">
+                            <i data-lucide="package" class="w-3.5 h-3.5 text-cocoa"></i>
+                        </span>
+                    </div>
+                    <div class="mt-2">
+                        <p id="stat-total" class="font-mono font-semibold text-3xl text-ink leading-none">0</p>
+                        <p class="text-[11px] text-cocoa mt-1.5"><span id="stat-completed" class="font-mono font-medium">0</span> delivered</p>
+                    </div>
                 </div>
-                <div class="p-4 sm:px-6 sm:py-5">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-butter-ink"></span>
-                        Pending
-                    </p>
-                    <p id="stat-pending" class="font-mono font-medium text-2xl text-butter-ink mt-1">0</p>
+
+                <!-- Active Orders (Chiikawa Pink) -->
+                <div class="widget-card widget-pink p-4 sm:p-5 flex flex-col justify-between min-h-[104px]">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-blush-ink">Active</p>
+                        <svg viewBox="0 0 36 28" class="w-8 h-6 mascot-svg shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="9" cy="8" r="4" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2"/>
+                            <circle cx="27" cy="8" r="4" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2"/>
+                            <rect x="4" y="8" width="28" height="19" rx="9.5" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2"/>
+                            <circle cx="13" cy="17" r="1.6" fill="#4A3C35"/>
+                            <circle cx="23" cy="17" r="1.6" fill="#4A3C35"/>
+                            <path d="M16 19.5C16.7 20.6 19.3 20.6 20 19.5" stroke="#4A3C35" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M8.5 19.5L9.5 18M10.5 19.5L11.5 18" stroke="#F4B8C4" stroke-width="1.4" stroke-linecap="round"/>
+                            <path d="M24.5 19.5L25.5 18M26.5 19.5L27.5 18" stroke="#F4B8C4" stroke-width="1.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="mt-2">
+                        <p id="stat-active" class="font-mono font-semibold text-3xl text-ink leading-none">0</p>
+                        <p class="text-[11px] text-cocoa mt-1.5">in progress</p>
+                    </div>
                 </div>
-                <div class="p-4 sm:px-6 sm:py-5 border-r border-line md:border-r-0">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-matcha-ink"></span>
-                        Completed
-                    </p>
-                    <p id="stat-completed" class="font-mono font-medium text-2xl text-matcha-ink mt-1">0</p>
+
+                <!-- Earnings (Usagi Butter Yellow) -->
+                <div class="widget-card widget-yellow p-4 sm:p-5 flex flex-col justify-between min-h-[104px]">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-butter-ink">Earnings</p>
+                        <svg viewBox="0 0 36 30" class="w-8 h-6 mascot-svg shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <ellipse cx="13" cy="7" rx="3.2" ry="6" fill="#FFF6C7" stroke="#4A3C35" stroke-width="2"/>
+                            <ellipse cx="23" cy="7" rx="3.2" ry="6" fill="#FFF6C7" stroke="#4A3C35" stroke-width="2"/>
+                            <ellipse cx="18" cy="19" rx="13" ry="9.5" fill="#FFF6C7" stroke="#4A3C35" stroke-width="2"/>
+                            <circle cx="13.5" cy="18" r="1.6" fill="#4A3C35"/>
+                            <circle cx="22.5" cy="18" r="1.6" fill="#4A3C35"/>
+                            <path d="M16 20.5C16.7 21.6 19.3 21.6 20 20.5" stroke="#4A3C35" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M9 20.5L10 19M11 20.5L12 19" stroke="#F4B8C4" stroke-width="1.4" stroke-linecap="round"/>
+                            <path d="M24 20.5L25 19M26 20.5L27 19" stroke="#F4B8C4" stroke-width="1.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="mt-2">
+                        <p id="stat-earnings" class="font-mono font-semibold text-2xl sm:text-3xl text-ink leading-none tracking-tight">₱0</p>
+                        <p class="text-[11px] text-cocoa mt-1.5">gross order total</p>
+                    </div>
                 </div>
-                <div class="p-4 sm:px-6 sm:py-5 bg-cream/60">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-cocoa">Total Earnings</p>
-                    <p id="stat-earnings" class="font-mono font-medium text-2xl text-ink mt-1 tracking-tight">₱0</p>
+
+                <!-- Unpaid Balance (Hachiware Blue) -->
+                <div class="widget-card widget-blue p-4 sm:p-5 flex flex-col justify-between min-h-[104px]">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-sky-ink">Unpaid Bal.</p>
+                        <svg viewBox="0 0 36 28" class="w-8 h-6 mascot-svg shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M7 12L9 3L15 8" fill="#8FB4C7" stroke="#4A3C35" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M29 12L27 3L21 8" fill="#8FB4C7" stroke="#4A3C35" stroke-width="2" stroke-linejoin="round"/>
+                            <rect x="4" y="8" width="28" height="19" rx="9.5" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2"/>
+                            <path d="M8 10.5C12.5 14 16 14 18 11.5C20 14 23.5 14 28 10.5" fill="#8FB4C7"/>
+                            <path d="M8 10.5C12.5 14 16 14 18 11.5C20 14 23.5 14 28 10.5" stroke="#4A3C35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="13" cy="18" r="1.6" fill="#4A3C35"/>
+                            <circle cx="23" cy="18" r="1.6" fill="#4A3C35"/>
+                            <path d="M16 20.5C16.7 21.6 19.3 21.6 20 20.5" stroke="#4A3C35" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="mt-2">
+                        <p id="stat-unpaid" class="font-mono font-semibold text-2xl sm:text-3xl text-ink leading-none tracking-tight">₱0</p>
+                        <p class="text-[11px] text-cocoa mt-1.5">to be collected</p>
+                    </div>
                 </div>
+            </div>
+
+            <!-- Clickable Earnings by Category Breakdown -->
+            <div class="pt-1">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-cocoa">Earnings by Category</p>
+                    <span class="text-[11px] text-cocoa-light">Click a card to filter</span>
+                </div>
+                <div id="category-breakdown" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
             </div>
         </section>
 
-        <!-- Controls: Category Filter Pills with Counts, Search, and Sort -->
-        <section class="space-y-3">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <!-- Category Pills -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="category-tabs"></div>
+        <!-- Search, Filter & Sort Dock -->
+        <section>
+            <div class="ios-dock p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <!-- Category Filter Pills -->
+                <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
 
-                <!-- Search & Sort -->
-                <div class="flex items-center gap-2 w-full md:w-auto">
-                    <div class="relative flex-1 md:w-56">
+                <!-- Search & Sort Controls -->
+                <div class="flex items-center gap-2 w-full lg:w-auto">
+                    <div class="relative flex-1 lg:w-60">
                         <i data-lucide="search" class="w-4 h-4 text-cocoa-light absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         <input
                             type="text"
                             id="search-input"
-                            placeholder="Search name or item..."
-                            class="w-full pl-9 pr-3 py-2 bg-paper border border-line rounded-xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-line-strong focus:ring-2 focus:ring-blush-border/60 transition"
+                            placeholder="Search name, item, or source..."
+                            class="w-full pl-9 pr-3 py-2 bg-paper border-[1.5px] border-line-strong rounded-full text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink"
                         >
                     </div>
                     <div class="relative shrink-0">
                         <select
                             id="sort-select"
                             aria-label="Sort orders"
-                            class="appearance-none pl-3 pr-8 py-2 bg-paper border border-line rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-line-strong focus:ring-2 focus:ring-blush-border/60 transition cursor-pointer"
+                            class="appearance-none pl-3.5 pr-8 py-2 bg-paper border-[1.5px] border-line-strong rounded-full text-sm font-medium text-ink focus:outline-none focus:border-ink cursor-pointer"
                         >
                             <option value="due">Due Date</option>
                             <option value="newest">Newest</option>
@@ -388,21 +435,22 @@
             </div>
         </section>
 
-        <!-- Orders List -->
-        <section>
-            <!-- Desktop Minimalist Table -->
-            <div id="desktop-table-wrapper" class="hidden md:block bg-paper border border-line rounded-2xl overflow-hidden">
+        <!-- Orders Workspace -->
+        <section class="space-y-6">
+            <!-- Active Desktop Table -->
+            <div id="desktop-table-wrapper" class="hidden widget-card widget-cocoa overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-line bg-cream/70 text-[11px] font-semibold uppercase tracking-wider text-cocoa">
+                            <tr class="border-b-2 border-line bg-dock/45 text-[11px] font-bold uppercase tracking-wider text-cocoa">
                                 <th class="py-3 pl-5 pr-3 w-40">Status</th>
-                                <th class="py-3 px-4">Customer</th>
-                                <th class="py-3 px-4">Order</th>
-                                <th class="py-3 px-4">Category</th>
-                                <th class="py-3 px-4">Due Date</th>
-                                <th class="py-3 px-4 text-right">Price</th>
-                                <th class="py-3 pl-2 pr-5 text-right w-20">Edit</th>
+                                <th class="py-3 px-3">Customer</th>
+                                <th class="py-3 px-3">Order</th>
+                                <th class="py-3 px-3">Category</th>
+                                <th class="py-3 px-3">Due Date</th>
+                                <th class="py-3 px-3 w-36">Payment</th>
+                                <th class="py-3 px-3 text-right">Price</th>
+                                <th class="py-3 pl-2 pr-5 text-right w-24">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="orders-table-body" class="divide-y divide-line text-sm"></tbody>
@@ -410,36 +458,88 @@
                 </div>
             </div>
 
-            <!-- Mobile / iPad Cozy Card Stack -->
-            <div id="orders-card-list" class="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:hidden"></div>
+            <!-- Active Card Grid (Phone / iPad) -->
+            <div id="orders-card-list" class="grid grid-cols-1 gap-3"></div>
 
-            <!-- Finished Orders Section (Delivered) -->
-            <div id="finished-section" class="hidden mt-8 space-y-3">
+            <!-- Empty State (Shown when no active orders and no finished orders match, or list is empty) -->
+            <div id="empty-state" class="hidden widget-card widget-pink border-dashed py-14 px-6 text-center">
+                <svg viewBox="0 0 156 76" class="w-36 h-[70px] mx-auto mb-3 mascot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <!-- Left: Chiikawa -->
+                    <circle cx="24" cy="28" r="7" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                    <circle cx="52" cy="28" r="7" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                    <rect x="16" y="27" width="44" height="36" rx="18" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                    <path d="M22.5 47L24 44.5M26 47L27.5 44.5M29.5 47L31 44.5" stroke="#F4B8C4" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M46 47L47.5 44.5M49.5 47L51 44.5M53 47L54.5 44.5" stroke="#F4B8C4" stroke-width="1.7" stroke-linecap="round"/>
+                    <circle cx="31" cy="42" r="2.2" fill="#4A3C35"/>
+                    <circle cx="45" cy="42" r="2.2" fill="#4A3C35"/>
+                    <path d="M35 46.5C36 48.2 40 48.2 41 46.5" stroke="#4A3C35" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Right: Usagi -->
+                    <ellipse cx="107" cy="17" rx="4.5" ry="11" fill="#FFF6C7" stroke="#4A3C35" stroke-width="2.2"/>
+                    <ellipse cx="123" cy="17" rx="4.5" ry="11" fill="#FFF6C7" stroke="#4A3C35" stroke-width="2.2"/>
+                    <ellipse cx="115" cy="45" rx="22" ry="18" fill="#FFF6C7" stroke="#4A3C35" stroke-width="2.2"/>
+                    <path d="M100 47L101.5 44.5M103.5 47L105 44.5" stroke="#F4B8C4" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M125 47L126.5 44.5M128.5 47L130 44.5" stroke="#F4B8C4" stroke-width="1.7" stroke-linecap="round"/>
+                    <circle cx="108" cy="42" r="2.2" fill="#4A3C35"/>
+                    <circle cx="122" cy="42" r="2.2" fill="#4A3C35"/>
+                    <path d="M112 46.5C113 48.2 117 48.2 118 46.5" stroke="#4A3C35" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Center: Hachiware -->
+                    <path d="M58 34L61 19L71 27" fill="#8FB4C7" stroke="#4A3C35" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M98 34L95 19L85 27" fill="#8FB4C7" stroke="#4A3C35" stroke-width="2.2" stroke-linejoin="round"/>
+                    <rect x="54" y="29" width="48" height="39" rx="19.5" fill="#FFFFFF" stroke="#4A3C35" stroke-width="2.2"/>
+                    <path d="M60 32.5C67 38 74 38 78 33.5C82 38 89 38 96 32.5" fill="#8FB4C7"/>
+                    <path d="M60 32.5C67 38 74 38 78 33.5C82 38 89 38 96 32.5" stroke="#4A3C35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M61 50L62.5 47.5M64.5 50L66 47.5" stroke="#F4B8C4" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M90 50L91.5 47.5M93.5 50L95 47.5" stroke="#F4B8C4" stroke-width="1.7" stroke-linecap="round"/>
+                    <circle cx="70" cy="46" r="2.2" fill="#4A3C35"/>
+                    <circle cx="86" cy="46" r="2.2" fill="#4A3C35"/>
+                    <path d="M74.5 50.5C75.8 52.3 80.2 52.3 81.5 50.5" stroke="#4A3C35" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <h3 class="font-display font-bold text-lg text-ink">No orders here right now</h3>
+                <p class="text-sm text-cocoa mt-1 max-w-xs mx-auto">Take a breath, or add your first order to the log.</p>
+                <div class="mt-5 flex items-center justify-center gap-2">
+                    <button type="button" onclick="openModal()" class="btn-primary inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-[14px] border-2 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add Order
+                    </button>
+                    <button type="button" id="reset-filters-btn" onclick="resetFilters()" class="hidden px-4 py-2 rounded-[14px] text-sm font-medium text-cocoa border-2 border-line-strong hover:bg-dock transition">
+                        Clear filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Finished Orders Section (Delivered) -->
+            <div id="finished-section" class="hidden pt-2 space-y-3">
                 <div class="flex items-center justify-between px-1">
                     <h2 class="font-display font-bold text-base text-ink flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-matcha-ink"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-matcha-border border border-matcha-ink"></span>
                         Finished Orders
-                        <span id="finished-count" class="font-mono text-xs font-medium text-cocoa bg-paper border border-line px-2 py-0.5 rounded-full">0</span>
+                        <span id="finished-count" class="font-mono text-xs font-medium text-cocoa bg-dock border border-line px-2 py-0.5 rounded-full">0</span>
                     </h2>
-                    <button type="button" onclick="toggleFinished()" id="finished-toggle-btn" class="text-xs font-medium text-cocoa hover:text-ink transition">
+                    <button
+                        type="button"
+                        onclick="toggleFinished()"
+                        id="finished-toggle-btn"
+                        class="text-xs font-semibold text-cocoa hover:text-ink transition px-2.5 py-1 rounded-full hover:bg-dock"
+                    >
                         Hide
                     </button>
                 </div>
 
                 <div id="finished-content">
-                    <!-- Desktop Finished Table -->
-                    <div id="finished-table-wrapper" class="hidden md:block bg-paper/80 border border-line rounded-2xl overflow-hidden">
+                    <!-- Finished Desktop Table -->
+                    <div id="finished-table-wrapper" class="hidden widget-card widget-cocoa opacity-90 overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-line bg-cream/60 text-[11px] font-semibold uppercase tracking-wider text-cocoa">
+                                    <tr class="border-b-2 border-line bg-dock/40 text-[11px] font-bold uppercase tracking-wider text-cocoa">
                                         <th class="py-2.5 pl-5 pr-3 w-40">Status</th>
-                                        <th class="py-2.5 px-4">Customer</th>
-                                        <th class="py-2.5 px-4">Order</th>
-                                        <th class="py-2.5 px-4">Category</th>
-                                        <th class="py-2.5 px-4">Due Date</th>
-                                        <th class="py-2.5 px-4 text-right">Price</th>
-                                        <th class="py-2.5 pl-2 pr-5 text-right w-20">Edit</th>
+                                        <th class="py-2.5 px-3">Customer</th>
+                                        <th class="py-2.5 px-3">Order</th>
+                                        <th class="py-2.5 px-3">Category</th>
+                                        <th class="py-2.5 px-3">Due Date</th>
+                                        <th class="py-2.5 px-3 w-36">Payment</th>
+                                        <th class="py-2.5 px-3 text-right">Price</th>
+                                        <th class="py-2.5 pl-2 pr-5 text-right w-24">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="finished-table-body" class="divide-y divide-line text-sm"></tbody>
@@ -447,34 +547,8 @@
                         </div>
                     </div>
 
-                    <!-- Mobile / iPad Finished Card Stack -->
-                    <div id="finished-card-list" class="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:hidden"></div>
-                </div>
-            </div>
-
-            <!-- Empty State with subtle Chiikawa-inspired sleepy bunny doodle -->
-            <div id="empty-state" class="hidden bg-paper border border-dashed border-line-strong rounded-2xl py-16 px-6 text-center">
-                <svg viewBox="0 0 88 64" class="w-20 h-14 mx-auto mb-3 mascot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M31 24C29 14 31 6 35 6C38 6 39 14 38 22" fill="#FFFFFF" stroke="#8C7B6B" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M51 22C50 14 51 6 54 6C58 6 60 14 58 24" fill="#FFFFFF" stroke="#8C7B6B" stroke-width="2" stroke-linecap="round"/>
-                    <ellipse cx="44" cy="39" rx="22" ry="16" fill="#FFFFFF" stroke="#8C7B6B" stroke-width="2"/>
-                    <ellipse cx="32" cy="41" rx="3.2" ry="1.8" fill="#FFD6E0"/>
-                    <ellipse cx="56" cy="41" rx="3.2" ry="1.8" fill="#FFD6E0"/>
-                    <path d="M34 37.5C35.2 39 37.8 39 39 37.5" stroke="#8C7B6B" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M49 37.5C50.2 39 52.8 39 54 37.5" stroke="#8C7B6B" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M72 18L73.2 21.3L76.5 22.5L73.2 23.7L72 27L70.8 23.7L67.5 22.5L70.8 21.3L72 18Z" fill="#F7E5A8"/>
-                    <circle cx="16" cy="24" r="2" fill="#D6ECFF"/>
-                </svg>
-                <h3 class="font-display font-bold text-lg text-ink">No orders here right now</h3>
-                <p class="text-sm text-cocoa mt-1 max-w-xs mx-auto">Take a breath, or add a new order to your list.</p>
-                <div class="mt-5 flex items-center justify-center gap-2">
-                    <button type="button" onclick="openModal()" class="btn-primary inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl border transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        Add Order
-                    </button>
-                    <button type="button" id="reset-filters-btn" onclick="resetFilters()" class="hidden px-4 py-2 rounded-xl text-sm font-medium text-cocoa border border-line hover:bg-cream transition">
-                        Clear filter
-                    </button>
+                    <!-- Finished Card Grid (Phone / iPad) -->
+                    <div id="finished-card-list" class="grid grid-cols-1 gap-3"></div>
                 </div>
             </div>
         </section>
@@ -490,130 +564,102 @@
 
     <!-- Footer -->
     <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 flex items-center justify-center gap-2 text-xs text-cocoa-light">
-        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M8 2L9.4 6.2L13.6 7.6L9.4 9L8 13.2L6.6 9L2.4 7.6L6.6 6.2L8 2Z" fill="#FFD6E0"/>
-        </svg>
+        <span class="w-1.5 h-1.5 rounded-full bg-blush-border"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-border"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-butter-border"></span>
         <span>un/employed &middot; saved locally</span>
     </footer>
 
     <!-- Add / Edit Order Modal -->
-    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-[2px]">
-        <div class="bg-paper rounded-2xl border border-line-strong w-full max-w-md overflow-hidden animate-soft-pop">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-line bg-cream/60">
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/30 backdrop-blur-[2px]">
+        <div class="widget-card widget-cocoa w-full max-w-md max-h-[92vh] overflow-y-auto animate-soft-pop">
+            <div class="flex items-center justify-between px-6 py-4 border-b-2 border-line bg-dock/45 sticky top-0 z-10">
                 <h2 id="modal-title" class="font-display font-bold text-lg text-ink">New Order</h2>
-                <button type="button" onclick="closeModal()" aria-label="Close modal" class="p-1.5 rounded-lg text-cocoa hover:text-ink hover:bg-line/50 transition">
+                <button type="button" onclick="closeModal()" aria-label="Close modal" class="p-1.5 rounded-xl text-cocoa hover:text-ink hover:bg-line/50 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
             <form id="order-form" class="p-6 space-y-4">
-                <input type="hidden" id="order-id">
+                <input type="hidden" id="field-id">
 
+                <!-- Customer Name -->
                 <div>
-                    <label for="customer-name" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Customer Name</label>
-                    <input
-                        type="text"
-                        id="customer-name"
-                        required
-                        placeholder="e.g., Mikaela Reyes"
-                        class="w-full px-3.5 py-2.5 bg-cream border border-line rounded-xl text-sm text-ink placeholder:text-cocoa-light focus:bg-paper focus:outline-none focus:border-ink/60 transition"
-                    >
+                    <label for="field-name" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Customer Name *</label>
+                    <input type="text" id="field-name" required placeholder="e.g., Mika Santos" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
                 </div>
 
+                <!-- Order Item -->
                 <div>
-                    <label for="order-details" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Order Details</label>
-                    <textarea
-                        id="order-details"
-                        rows="2"
-                        required
-                        placeholder="e.g., 2x custom vinyl sticker sheets"
-                        class="w-full px-3.5 py-2.5 bg-cream border border-line rounded-xl text-sm text-ink placeholder:text-cocoa-light focus:bg-paper focus:outline-none focus:border-ink/60 transition resize-none"
-                    ></textarea>
+                    <label for="field-order" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Order Item *</label>
+                    <input type="text" id="field-order" required placeholder="e.g., Holographic Sticker Sheet x2" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
                 </div>
 
-                <!-- Category Picker Pills -->
+                <!-- Category -->
                 <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Category</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <input type="radio" name="order-category" id="cat-sticker" value="sticker" class="sr-only cat-radio" checked>
-                            <label for="cat-sticker" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-blush-border bg-blush-bg text-blush-ink text-xs font-bold cursor-pointer transition">
-                                <span class="w-2 h-2 rounded-full bg-blush-ink"></span>
-                                Sticker
-                            </label>
-                        </div>
-                        <div>
-                            <input type="radio" name="order-category" id="cat-poster" value="poster" class="sr-only cat-radio">
-                            <label for="cat-poster" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-sky-border bg-sky-bg text-sky-ink text-xs font-bold cursor-pointer transition">
-                                <span class="w-2 h-2 rounded-full bg-sky-ink"></span>
-                                Poster
-                            </label>
-                        </div>
-                        <div>
-                            <input type="radio" name="order-category" id="cat-photobooth" value="photobooth" class="sr-only cat-radio">
-                            <label for="cat-photobooth" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-butter-border bg-butter-bg text-butter-ink text-xs font-bold cursor-pointer transition">
-                                <span class="w-2 h-2 rounded-full bg-butter-ink"></span>
-                                Photobooth
-                            </label>
-                        </div>
-                        <div>
-                            <input type="radio" name="order-category" id="cat-fuzzy" value="fuzzy wire" class="sr-only cat-radio">
-                            <label for="cat-fuzzy" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-lav-border bg-lav-bg text-lav-ink text-xs font-bold cursor-pointer transition">
-                                <span class="w-2 h-2 rounded-full bg-lav-ink"></span>
-                                Fuzzy Wire
-                            </label>
-                        </div>
-                    </div>
+                    <label for="field-category" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Category *</label>
+                    <select id="field-category" required class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm font-medium text-ink focus:outline-none focus:border-ink cursor-pointer">
+                        <option value="sticker">Sticker</option>
+                        <option value="poster">Poster</option>
+                        <option value="photobooth">Photobooth</option>
+                        <option value="fuzzy wire">Fuzzy Wire</option>
+                    </select>
                 </div>
 
                 <!-- Price & Due Date -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="order-price" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Price (PHP)</label>
-                        <div class="relative">
-                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-cocoa font-mono text-sm">₱</span>
-                            <input
-                                type="number"
-                                id="order-price"
-                                min="0"
-                                step="0.01"
-                                required
-                                placeholder="0"
-                                class="w-full pl-8 pr-3 py-2.5 bg-cream border border-line rounded-xl text-sm font-mono text-ink placeholder:text-cocoa-light focus:bg-paper focus:outline-none focus:border-ink/60 transition"
-                            >
-                        </div>
+                        <label for="field-price" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Price (₱) *</label>
+                        <input type="number" id="field-price" min="0" step="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl font-mono text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
                     </div>
                     <div>
-                        <label for="order-due-date" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Due Date</label>
-                        <input
-                            type="date"
-                            id="order-due-date"
-                            required
-                            class="w-full px-3 py-2.5 bg-cream border border-line rounded-xl text-sm font-mono text-ink focus:bg-paper focus:outline-none focus:border-ink/60 transition"
-                        >
+                        <label for="field-due" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Due Date *</label>
+                        <input type="date" id="field-due" required class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink focus:outline-none focus:border-ink">
                     </div>
                 </div>
 
-                <!-- Status -->
+                <!-- Advertised by (Optional) -->
                 <div>
-                    <label for="order-status" class="block text-[11px] font-semibold uppercase tracking-wider text-cocoa mb-1.5">Status</label>
-                    <select
-                        id="order-status"
-                        class="w-full px-3.5 py-2.5 bg-cream border border-line rounded-xl text-sm font-medium text-ink focus:bg-paper focus:outline-none focus:border-ink/60 transition cursor-pointer"
-                    >
-                        <option value="not started">Not Started</option>
-                        <option value="almost done">Almost Done</option>
-                        <option value="to be delivered">To Be Delivered</option>
-                        <option value="delivered">Delivered (Finished)</option>
-                    </select>
+                    <label for="field-advertised" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Advertised by <span class="font-normal lowercase text-cocoa-light">(optional)</span></label>
+                    <input type="text" id="field-advertised" placeholder="e.g., TikTok, IG Reel, friend referral" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm text-ink placeholder:text-cocoa-light focus:outline-none focus:border-ink">
                 </div>
 
-                <!-- Footer Actions -->
-                <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
-                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cocoa hover:text-ink hover:bg-cream transition">
+                <!-- Status & Payment Status -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="field-status" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Order Status</label>
+                        <select id="field-status" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm font-medium text-ink focus:outline-none focus:border-ink cursor-pointer">
+                            <option value="not started">Not Started</option>
+                            <option value="almost done">Almost Done</option>
+                            <option value="to be delivered">To Be Delivered</option>
+                            <option value="delivered">Delivered</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="field-payment" class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-1.5">Payment Status</label>
+                        <select id="field-payment" onchange="handlePaymentModalChange()" class="w-full px-3.5 py-2.5 bg-paper border-2 border-line-strong rounded-2xl text-sm font-medium text-ink focus:outline-none focus:border-ink cursor-pointer">
+                            <option value="unpaid">Unpaid</option>
+                            <option value="downpayment">50% DP</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Downpayment Amount Paid (shown only when Payment Status is 50% DP) -->
+                <div id="dp-field-wrapper" class="hidden p-3.5 rounded-2xl bg-butter-bg border-2 border-butter-border space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="field-amount-paid" class="text-xs font-bold uppercase tracking-wider text-butter-ink">Amount Paid (₱)</label>
+                        <span id="dp-balance-preview" class="font-mono text-xs font-semibold text-ink">₱0 left</span>
+                    </div>
+                    <input type="number" id="field-amount-paid" min="0" step="0.01" placeholder="0.00" oninput="updateDpBalancePreview()" class="w-full px-3.5 py-2 bg-paper border-2 border-butter-border rounded-xl font-mono text-sm text-ink focus:outline-none focus:border-ink">
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-[14px] text-sm font-medium text-cocoa border-2 border-line-strong hover:bg-dock transition">
                         Cancel
                     </button>
-                    <button type="submit" id="save-btn" class="btn-primary px-5 py-2 rounded-xl text-sm font-semibold border transition active:scale-[0.98]">
+                    <button type="submit" class="btn-primary px-5 py-2.5 rounded-[14px] text-sm font-semibold border-2 transition active:scale-[0.98]">
                         Save Order
                     </button>
                 </div>
@@ -622,15 +668,18 @@
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-[2px]">
-        <div class="bg-paper rounded-2xl border border-line-strong w-full max-w-sm p-6 animate-soft-pop">
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/30 backdrop-blur-[2px]">
+        <div class="widget-card widget-pink w-full max-w-sm p-6 text-center animate-soft-pop">
+            <div class="w-11 h-11 rounded-2xl bg-blush-bg border-2 border-blush-border flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-5 h-5 text-blush-ink"></i>
+            </div>
             <h3 class="font-display font-bold text-lg text-ink">Delete this order?</h3>
-            <p class="text-sm text-cocoa mt-1.5">It will be removed from your order log.</p>
-            <div class="flex items-center justify-end gap-2 mt-5">
-                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cocoa hover:bg-cream transition">
-                    Keep it
+            <p id="delete-modal-desc" class="text-sm text-cocoa mt-1">This will permanently remove the order from your list.</p>
+            <div class="mt-5 flex items-center justify-center gap-2">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-[14px] text-sm font-medium text-cocoa border-2 border-line-strong hover:bg-dock transition">
+                    Cancel
                 </button>
-                <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blush-ink hover:opacity-90 text-white transition active:scale-[0.98]">
+                <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-[14px] text-sm font-semibold bg-blush-ink text-white hover:opacity-90 transition">
                     Delete
                 </button>
             </div>
@@ -638,507 +687,405 @@
     </div>
 
     <!-- Clear All Confirmation Modal -->
-    <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-[2px]">
-        <div class="bg-paper rounded-2xl border border-line-strong w-full max-w-sm p-6 animate-soft-pop">
+    <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/30 backdrop-blur-[2px]">
+        <div class="widget-card widget-pink w-full max-w-sm p-6 text-center animate-soft-pop">
+            <div class="w-11 h-11 rounded-2xl bg-blush-bg border-2 border-blush-border flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-blush-ink"></i>
+            </div>
             <h3 class="font-display font-bold text-lg text-ink">Clear all orders?</h3>
-            <p class="text-sm text-cocoa mt-1.5">This empties the entire list. You can start fresh anytime.</p>
-            <div class="flex items-center justify-end gap-2 mt-5">
-                <button type="button" onclick="closeClearModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cocoa hover:bg-cream transition">
+            <p class="text-sm text-cocoa mt-1">All saved orders in this browser will be removed. This cannot be undone.</p>
+            <div class="mt-5 flex items-center justify-center gap-2">
+                <button type="button" onclick="closeClearModal()" class="px-4 py-2 rounded-[14px] text-sm font-medium text-cocoa border-2 border-line-strong hover:bg-dock transition">
                     Cancel
                 </button>
-                <button type="button" onclick="confirmClearAll()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blush-ink hover:opacity-90 text-white transition active:scale-[0.98]">
+                <button type="button" onclick="confirmClearAll()" class="px-4 py-2 rounded-[14px] text-sm font-semibold bg-blush-ink text-white hover:opacity-90 transition">
                     Clear All
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Minimal Toast Container -->
-    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
     <script>
-        const STORAGE_KEY = 'unemployed_orders_v1';
+        /* =========================================================
+           Storage Keys & Config
+           ========================================================= */
+        const STORAGE_KEY = 'unemployed_orders';
         const THEME_KEY = 'unemployed_theme';
         const LAYOUT_KEY = 'unemployed_layout';
 
-        // Default sample orders shown on first visit
-        const SAMPLE_ORDERS = [
-            {
-                id: 'ord-sample-1',
-                name: 'Mikaela Reyes',
-                order: '2x matte vinyl die-cut sticker sheets',
-                category: 'sticker',
-                price: 180,
-                dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-                status: 'not started',
-                completed: false,
-                createdAt: Date.now() - 3600000 * 5
-            },
-            {
-                id: 'ord-sample-2',
-                name: 'Jules Santos',
-                order: 'A3 glossy concert poster print',
-                category: 'poster',
-                price: 250,
-                dueDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
-                status: 'almost done',
-                completed: false,
-                createdAt: Date.now() - 3600000 * 12
-            },
-            {
-                id: 'ord-sample-3',
-                name: 'Chloe Lim',
-                order: '4-cut photobooth strip set (3 copies)',
-                category: 'photobooth',
-                price: 150,
-                dueDate: new Date().toISOString().split('T')[0],
-                status: 'to be delivered',
-                completed: false,
-                createdAt: Date.now() - 3600000 * 24
-            },
-            {
-                id: 'ord-sample-4',
-                name: 'Bea Cruz',
-                order: 'Pastel lily bouquet fuzzy wire keychain',
-                category: 'fuzzy wire',
-                price: 220,
-                dueDate: new Date(Date.now() - 86400000).toISOString().split('T')[0],
-                status: 'delivered',
-                completed: true,
-                createdAt: Date.now() - 3600000 * 48
-            }
-        ];
-
-        const STATUSES = [
-            { key: 'not started', label: 'Not Started', cls: 'bg-cream border-line-strong text-cocoa' },
-            { key: 'almost done', label: 'Almost Done', cls: 'bg-butter-bg border-butter-border text-butter-ink' },
-            { key: 'to be delivered', label: 'To Be Delivered', cls: 'bg-sky-bg border-sky-border text-sky-ink' },
-            { key: 'delivered', label: 'Delivered', cls: 'bg-matcha-bg border-matcha-border text-matcha-ink' }
-        ];
-        const STATUS_MAP = Object.fromEntries(STATUSES.map(s => [s.key, s]));
-
-        // Chiikawa Pastel Category Config
         const CATEGORIES = [
-            { key: 'all', label: 'All', pillActive: 'bg-ink text-cream border-ink', dot: '' },
-            { key: 'sticker', label: 'Sticker', badge: 'bg-blush-bg border border-blush-border text-blush-ink', pillActive: 'bg-blush-bg border-blush-ink/50 text-blush-ink', dot: 'bg-blush-ink' },
-            { key: 'poster', label: 'Poster', badge: 'bg-sky-bg border border-sky-border text-sky-ink', pillActive: 'bg-sky-bg border-sky-ink/50 text-sky-ink', dot: 'bg-sky-ink' },
-            { key: 'photobooth', label: 'Photobooth', badge: 'bg-butter-bg border border-butter-border text-butter-ink', pillActive: 'bg-butter-bg border-butter-ink/50 text-butter-ink', dot: 'bg-butter-ink' },
-            { key: 'fuzzy wire', label: 'Fuzzy Wire', badge: 'bg-lav-bg border border-lav-border text-lav-ink', pillActive: 'bg-lav-bg border-lav-ink/50 text-lav-ink', dot: 'bg-lav-ink' }
+            { key: 'all',        label: 'All',        dot: 'bg-ink',           pill: 'bg-dock border-line-strong text-ink',                      widgetBorder: 'border-line-strong' },
+            { key: 'sticker',    label: 'Sticker',    dot: 'bg-blush-border',  pill: 'bg-blush-bg border-blush-border text-blush-ink',           widgetBorder: 'border-blush-border' },
+            { key: 'poster',     label: 'Poster',     dot: 'bg-sky-border',    pill: 'bg-sky-bg border-sky-border text-sky-ink',                 widgetBorder: 'border-sky-border' },
+            { key: 'photobooth', label: 'Photobooth', dot: 'bg-butter-border', pill: 'bg-butter-bg border-butter-border text-butter-ink',        widgetBorder: 'border-butter-border' },
+            { key: 'fuzzy wire', label: 'Fuzzy Wire', dot: 'bg-lav-border',    pill: 'bg-lav-bg border-lav-border text-lav-ink',                 widgetBorder: 'border-lav-border' }
         ];
-        const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
-        // App State
+        const STATUS_STYLES = {
+            'not started':     'bg-dock border-line-strong text-cocoa',
+            'almost done':     'bg-butter-bg border-butter-border text-butter-ink',
+            'to be delivered': 'bg-lav-bg border-lav-border text-lav-ink',
+            'delivered':       'bg-matcha-bg border-matcha-border text-matcha-ink'
+        };
+
+        const PAYMENT_STYLES = {
+            'unpaid':      'bg-blush-bg border-blush-border text-blush-ink',
+            'downpayment': 'bg-butter-bg border-butter-border text-butter-ink',
+            'paid':        'bg-matcha-bg border-matcha-border text-matcha-ink'
+        };
+
+        /* =========================================================
+           App State
+           ========================================================= */
         let orders = [];
         let activeCategory = 'all';
         let searchQuery = '';
-        let sortBy = 'due';
-        let pendingDeleteId = null;
+        let sortMode = 'due';
         let showFinished = true;
-        let layoutMode = 'desktop'; // 'phone' | 'ipad' | 'desktop'
+        let layoutMode = 'desktop';
+        let deleteTargetId = null;
 
-        // DOM References
-        const categoryTabsEl = document.getElementById('category-tabs');
-        const tableBody = document.getElementById('orders-table-body');
-        const cardList = document.getElementById('orders-card-list');
-        const desktopWrapper = document.getElementById('desktop-table-wrapper');
-        const finishedSection = document.getElementById('finished-section');
-        const finishedContent = document.getElementById('finished-content');
-        const finishedTableWrapper = document.getElementById('finished-table-wrapper');
-        const finishedCountEl = document.getElementById('finished-count');
-        const finishedToggleBtn = document.getElementById('finished-toggle-btn');
-        const finishedTableBody = document.getElementById('finished-table-body');
-        const finishedCardList = document.getElementById('finished-card-list');
-        const emptyState = document.getElementById('empty-state');
-        const resetFiltersBtn = document.getElementById('reset-filters-btn');
-        const searchInput = document.getElementById('search-input');
-        const sortSelect = document.getElementById('sort-select');
-        const orderModal = document.getElementById('order-modal');
-        const deleteModal = document.getElementById('delete-modal');
-        const clearModal = document.getElementById('clear-modal');
-        const orderForm = document.getElementById('order-form');
-        const modalTitle = document.getElementById('modal-title');
+        /* =========================================================
+           Theme Management
+           ========================================================= */
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyThemeUI(saved ? saved : (prefersDark ? 'dark' : 'light'));
+        }
 
         function applyThemeUI(theme) {
-            if (theme === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-            const moonIcon = document.getElementById('theme-icon-moon');
-            const sunIcon = document.getElementById('theme-icon-sun');
-            if (moonIcon && sunIcon) {
-                moonIcon.classList.toggle('hidden', theme === 'dark');
-                sunIcon.classList.toggle('hidden', theme !== 'dark');
+            const isDark = theme === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            const moon = document.getElementById('theme-icon-moon');
+            const sun = document.getElementById('theme-icon-sun');
+            if (moon && sun) {
+                moon.classList.toggle('hidden', isDark);
+                sun.classList.toggle('hidden', !isDark);
             }
         }
 
         function toggleTheme() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const nextTheme = isDark ? 'light' : 'dark';
-            applyThemeUI(nextTheme);
-            try {
-                localStorage.setItem(THEME_KEY, nextTheme);
-            } catch (err) {
-                console.error('Could not save theme preference:', err);
-            }
-            showToast(nextTheme === 'dark' ? 'Desk lamp mode on' : 'Daylight mode on');
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            localStorage.setItem(THEME_KEY, next);
+            applyThemeUI(next);
         }
 
-        function setLayoutMode(mode, notify = true) {
-            layoutMode = ['phone', 'ipad', 'desktop'].includes(mode) ? mode : 'desktop';
-            try {
-                localStorage.setItem(LAYOUT_KEY, layoutMode);
-            } catch (err) {
-                console.error('Could not save layout preference:', err);
+        /* =========================================================
+           Layout Switcher (Phone / iPad / Desktop)
+           ========================================================= */
+        function initLayout() {
+            const saved = localStorage.getItem(LAYOUT_KEY);
+            if (saved === 'phone' || saved === 'ipad' || saved === 'desktop') {
+                layoutMode = saved;
+            } else {
+                const w = window.innerWidth;
+                layoutMode = w < 640 ? 'phone' : (w < 1024 ? 'ipad' : 'desktop');
             }
             applyLayoutUI();
-            if (notify) {
-                const labels = { phone: 'Phone layout', ipad: 'iPad layout', desktop: 'Desktop layout' };
-                showToast(labels[layoutMode]);
-            }
+        }
+
+        function setLayoutMode(mode) {
+            layoutMode = mode;
+            localStorage.setItem(LAYOUT_KEY, mode);
+            applyLayoutUI();
         }
 
         function applyLayoutUI() {
-            const mainEl = document.getElementById('app-main');
+            const main = document.getElementById('app-main');
+            const desktopWrapper = document.getElementById('desktop-table-wrapper');
+            const cardList = document.getElementById('orders-card-list');
+            const finishedTableWrapper = document.getElementById('finished-table-wrapper');
+            const finishedCardList = document.getElementById('finished-card-list');
 
-            document.querySelectorAll('.layout-btn').forEach(btn => {
-                const isActive = btn.dataset.layout === layoutMode;
-                btn.classList.toggle('bg-cream', isActive);
-                btn.classList.toggle('text-ink', isActive);
-                btn.classList.toggle('shadow-sm', isActive);
-                btn.classList.toggle('text-cocoa', !isActive);
-            });
-
-            if (mainEl) {
-                mainEl.classList.remove('max-w-sm', 'max-w-3xl', 'max-w-5xl');
-                if (layoutMode === 'phone') mainEl.classList.add('max-w-sm');
-                else if (layoutMode === 'ipad') mainEl.classList.add('max-w-3xl');
-                else mainEl.classList.add('max-w-5xl');
+            // Update container max-width
+            main.classList.remove('max-w-sm', 'max-w-3xl', 'max-w-5xl');
+            if (layoutMode === 'phone') {
+                main.classList.add('max-w-sm');
+            } else if (layoutMode === 'ipad') {
+                main.classList.add('max-w-3xl');
+            } else {
+                main.classList.add('max-w-5xl');
             }
 
+            // Highlight active layout button
+            document.querySelectorAll('.layout-btn').forEach(btn => {
+                const active = btn.dataset.layout === layoutMode;
+                btn.className = active
+                    ? 'layout-btn p-1.5 rounded-xl bg-paper text-ink shadow-sm border border-line transition'
+                    : 'layout-btn p-1.5 rounded-xl text-cocoa hover:text-ink transition';
+            });
+
+            // Toggle table vs card grid
             if (layoutMode === 'phone') {
-                desktopWrapper.className = 'hidden bg-paper border border-line rounded-2xl overflow-hidden';
-                cardList.className = 'grid grid-cols-1 gap-2.5';
-                finishedTableWrapper.className = 'hidden bg-paper/80 border border-line rounded-2xl overflow-hidden';
-                finishedCardList.className = 'grid grid-cols-1 gap-2.5';
+                desktopWrapper.className = 'hidden widget-card widget-cocoa overflow-hidden';
+                cardList.className = 'grid grid-cols-1 gap-3';
+                finishedTableWrapper.className = 'hidden widget-card widget-cocoa opacity-90 overflow-hidden';
+                finishedCardList.className = 'grid grid-cols-1 gap-3';
             } else if (layoutMode === 'ipad') {
-                desktopWrapper.className = 'hidden bg-paper border border-line rounded-2xl overflow-hidden';
-                cardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-                finishedTableWrapper.className = 'hidden bg-paper/80 border border-line rounded-2xl overflow-hidden';
-                finishedCardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                desktopWrapper.className = 'hidden widget-card widget-cocoa overflow-hidden';
+                cardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5';
+                finishedTableWrapper.className = 'hidden widget-card widget-cocoa opacity-90 overflow-hidden';
+                finishedCardList.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5';
             } else {
-                desktopWrapper.className = 'block bg-paper border border-line rounded-2xl overflow-hidden';
+                desktopWrapper.className = 'block widget-card widget-cocoa overflow-hidden';
                 cardList.className = 'hidden';
-                finishedTableWrapper.className = 'block bg-paper/80 border border-line rounded-2xl overflow-hidden';
+                finishedTableWrapper.className = 'block widget-card widget-cocoa opacity-90 overflow-hidden';
                 finishedCardList.className = 'hidden';
             }
         }
 
-        function normalizeOrderStatus(order) {
-            if (order && order.status && STATUS_MAP[order.status]) return order.status;
-            return order && order.completed ? 'delivered' : 'not started';
-        }
-
-        function toggleFinished() {
-            showFinished = !showFinished;
-            finishedContent.classList.toggle('hidden', !showFinished);
-            finishedToggleBtn.textContent = showFinished ? 'Hide' : 'Show';
-        }
-
-        function init() {
-            const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            applyThemeUI(currentTheme);
-
-            try {
-                const savedLayout = localStorage.getItem(LAYOUT_KEY);
-                if (savedLayout && ['phone', 'ipad', 'desktop'].includes(savedLayout)) {
-                    layoutMode = savedLayout;
-                } else if (window.innerWidth < 640) {
-                    layoutMode = 'phone';
-                } else if (window.innerWidth < 1024) {
-                    layoutMode = 'ipad';
-                } else {
-                    layoutMode = 'desktop';
-                }
-            } catch (e) {}
-            applyLayoutUI();
-
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored !== null) {
-                    orders = JSON.parse(stored);
-                } else {
-                    orders = [...SAMPLE_ORDERS];
-                    saveOrders();
-                }
-            } catch (err) {
-                console.error('Could not load orders:', err);
-                orders = [...SAMPLE_ORDERS];
+        /* =========================================================
+           Data Normalization & Persistence (Zero Preset Orders)
+           ========================================================= */
+        function normalizeOrder(item) {
+            const price = Number(item.price) || 0;
+            let status = (item.status || '').toLowerCase();
+            if (!['not started', 'almost done', 'to be delivered', 'delivered'].includes(status)) {
+                status = item.completed ? 'delivered' : 'not started';
             }
 
-            setupEvents();
-            render();
+            let paymentStatus = (item.paymentStatus || '').toLowerCase();
+            if (!['unpaid', 'downpayment', 'paid'].includes(paymentStatus)) {
+                paymentStatus = status === 'delivered' ? 'paid' : 'unpaid';
+            }
+
+            let amountPaid = Number(item.amountPaid);
+            if (paymentStatus === 'paid') {
+                amountPaid = price;
+            } else if (paymentStatus === 'unpaid') {
+                amountPaid = 0;
+            } else if (isNaN(amountPaid) || amountPaid <= 0) {
+                amountPaid = Math.round(price * 0.5 * 100) / 100;
+            }
+
+            const category = (item.category || 'sticker').toLowerCase();
+            return {
+                id: item.id || ('ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                name: String(item.name || '').trim(),
+                order: String(item.order || '').trim(),
+                category: ['sticker', 'poster', 'photobooth', 'fuzzy wire'].includes(category) ? category : 'sticker',
+                price: price,
+                dueDate: item.dueDate || new Date().toISOString().split('T')[0],
+                advertisedBy: String(item.advertisedBy || '').trim(),
+                status: status,
+                paymentStatus: paymentStatus,
+                amountPaid: Math.min(amountPaid, price),
+                createdAt: item.createdAt || Date.now()
+            };
+        }
+
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    orders = [];
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                orders = Array.isArray(parsed) ? parsed.map(normalizeOrder) : [];
+            } catch (err) {
+                console.error('Failed to load orders:', err);
+                orders = [];
+            }
         }
 
         function saveOrders() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
             } catch (err) {
-                console.error('Could not save orders:', err);
+                console.error('Failed to save orders:', err);
             }
         }
 
-        function setupEvents() {
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value.trim().toLowerCase();
-                render();
-            });
-
-            sortSelect.addEventListener('change', (e) => {
-                sortBy = e.target.value;
-                render();
-            });
-
-            orderForm.addEventListener('submit', handleFormSubmit);
-
-            document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-                if (pendingDeleteId) {
-                    orders = orders.filter(o => o.id !== pendingDeleteId);
-                    saveOrders();
-                    render();
-                    showToast('Order removed');
-                }
-                closeDeleteModal();
-            });
-
-            [orderModal, deleteModal, clearModal].forEach(modal => {
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                });
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeModal();
-                    closeDeleteModal();
-                    closeClearModal();
-                }
-            });
-        }
-
-        function formatPeso(amount) {
-            const num = Number(amount) || 0;
+        /* =========================================================
+           Formatting & Helpers
+           ========================================================= */
+        function formatPeso(value) {
+            const num = Number(value) || 0;
             return '₱' + num.toLocaleString('en-PH', {
                 minimumFractionDigits: num % 1 === 0 ? 0 : 2,
                 maximumFractionDigits: 2
             });
         }
 
-        function formatDate(dateStr) {
-            if (!dateStr) return '—';
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const date = new Date(y, m - 1, d);
-            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        function getRemainingBalance(item) {
+            const price = Number(item.price) || 0;
+            if (item.paymentStatus === 'paid') return 0;
+            if (item.paymentStatus === 'unpaid') return price;
+            return Math.max(0, Math.round((price - (Number(item.amountPaid) || 0)) * 100) / 100);
         }
 
-        function getDueMeta(dateStr, isFinished) {
-            if (isFinished || !dateStr) {
-                return { label: '', textClass: 'text-cocoa' };
-            }
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const due = new Date(y, m - 1, d);
-            const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
-
-            if (diffDays < 0) {
-                return {
-                    label: '<span class="ml-1.5 text-[10px] font-sans font-bold px-1.5 py-0.5 rounded-md bg-blush-bg text-blush-ink border border-blush-border">late</span>',
-                    textClass: 'text-blush-ink font-medium'
-                };
-            }
-            if (diffDays === 0) {
-                return {
-                    label: '<span class="ml-1.5 text-[10px] font-sans font-bold px-1.5 py-0.5 rounded-md bg-butter-bg text-butter-ink border border-butter-border">today</span>',
-                    textClass: 'text-butter-ink font-medium'
-                };
-            }
-            if (diffDays === 1) {
-                return {
-                    label: '<span class="ml-1.5 text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-md bg-cream text-cocoa border border-line">tmrw</span>',
-                    textClass: 'text-ink'
-                };
-            }
-            return { label: '', textClass: 'text-ink' };
-        }
-
-        function escapeHTML(str) {
+        function escapeHtml(str) {
             const div = document.createElement('div');
             div.textContent = str;
             return div.innerHTML;
         }
 
+        function getCategoryMeta(key) {
+            return CATEGORIES.find(c => c.key === key) || CATEGORIES[1];
+        }
+
+        function getDueInfo(dateStr, isDelivered) {
+            if (!dateStr) return { text: 'No date', badge: '' };
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const due = new Date(y, m - 1, d);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+            const formatted = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+            if (isDelivered) return { text: formatted, badge: '' };
+            if (diffDays < 0) return { text: formatted, badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blush-bg border border-blush-border text-blush-ink">late</span>' };
+            if (diffDays === 0) return { text: formatted, badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-butter-bg border border-butter-border text-butter-ink">today</span>' };
+            if (diffDays === 1) return { text: formatted, badge: '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-bg border border-sky-border text-sky-ink">tmrw</span>' };
+            return { text: formatted, badge: '' };
+        }
+
+        /* =========================================================
+           Filtering, Sorting & Actions
+           ========================================================= */
         function setCategory(cat) {
             activeCategory = cat;
-            render();
+            renderAll();
         }
 
         function resetFilters() {
             activeCategory = 'all';
             searchQuery = '';
-            searchInput.value = '';
-            render();
+            document.getElementById('search-input').value = '';
+            renderAll();
         }
 
-        function openModal(orderId = null) {
-            orderForm.reset();
-            if (orderId) {
-                const item = orders.find(o => o.id === orderId);
-                if (!item) return;
-                modalTitle.textContent = 'Edit Order';
-                document.getElementById('order-id').value = item.id;
-                document.getElementById('customer-name').value = item.name;
-                document.getElementById('order-details').value = item.order;
-                document.getElementById('order-price').value = item.price;
-                document.getElementById('order-due-date').value = item.dueDate;
-                document.getElementById('order-status').value = normalizeOrderStatus(item);
+        function updateOrderStatus(id, newStatus) {
+            const idx = orders.findIndex(o => o.id === id);
+            if (idx === -1) return;
+            orders[idx].status = newStatus;
+            saveOrders();
+            renderAll();
+        }
 
-                const radio = document.querySelector(`input[name="order-category"][value="${item.category}"]`);
-                if (radio) radio.checked = true;
+        function updatePaymentStatus(id, newPayment) {
+            const idx = orders.findIndex(o => o.id === id);
+            if (idx === -1) return;
+            const item = orders[idx];
+            item.paymentStatus = newPayment;
+            if (newPayment === 'paid') {
+                item.amountPaid = item.price;
+            } else if (newPayment === 'unpaid') {
+                item.amountPaid = 0;
             } else {
-                modalTitle.textContent = 'New Order';
-                document.getElementById('order-id').value = '';
-                document.getElementById('cat-sticker').checked = true;
-                document.getElementById('order-status').value = 'not started';
-
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                document.getElementById('order-due-date').value = tomorrow.toISOString().split('T')[0];
+                item.amountPaid = Math.round(item.price * 0.5 * 100) / 100;
             }
-
-            orderModal.classList.remove('hidden');
-            orderModal.classList.add('flex');
-            setTimeout(() => document.getElementById('customer-name').focus(), 40);
-        }
-
-        function closeModal() {
-            orderModal.classList.add('hidden');
-            orderModal.classList.remove('flex');
-        }
-
-        function openDeleteModal(orderId) {
-            pendingDeleteId = orderId;
-            deleteModal.classList.remove('hidden');
-            deleteModal.classList.add('flex');
-        }
-
-        function closeDeleteModal() {
-            pendingDeleteId = null;
-            deleteModal.classList.add('hidden');
-            deleteModal.classList.remove('flex');
-        }
-
-        function openClearModal() {
-            if (orders.length === 0) return;
-            clearModal.classList.remove('hidden');
-            clearModal.classList.add('flex');
-        }
-
-        function closeClearModal() {
-            clearModal.classList.add('hidden');
-            clearModal.classList.remove('flex');
-        }
-
-        function confirmClearAll() {
-            orders = [];
             saveOrders();
-            closeClearModal();
-            render();
-            showToast('All orders cleared');
+            renderAll();
         }
 
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('order-id').value;
-            const name = document.getElementById('customer-name').value.trim();
-            const orderText = document.getElementById('order-details').value.trim();
-            const category = document.querySelector('input[name="order-category"]:checked')?.value || 'sticker';
-            const price = parseFloat(document.getElementById('order-price').value) || 0;
-            const dueDate = document.getElementById('order-due-date').value;
-            const status = document.getElementById('order-status').value || 'not started';
-            const completed = status === 'delivered';
-
-            if (id) {
-                const idx = orders.findIndex(o => o.id === id);
-                if (idx !== -1) {
-                    orders[idx] = { ...orders[idx], name, order: orderText, category, price, dueDate, status, completed };
-                    showToast(completed ? 'Moved to Finished Orders' : 'Order updated');
-                }
-            } else {
-                orders.unshift({
-                    id: 'ord-' + Date.now(),
-                    name,
-                    order: orderText,
-                    category,
-                    price,
-                    dueDate,
-                    status,
-                    completed,
-                    createdAt: Date.now()
-                });
-                showToast(completed ? 'Added to Finished Orders' : 'Order added!');
-            }
-
-            saveOrders();
-            render();
-            closeModal();
+        function toggleFinished() {
+            showFinished = !showFinished;
+            const content = document.getElementById('finished-content');
+            const btn = document.getElementById('finished-toggle-btn');
+            content.classList.toggle('hidden', !showFinished);
+            btn.textContent = showFinished ? 'Hide' : 'Show';
         }
 
-        function updateOrderStatus(orderId, newStatus) {
-            const item = orders.find(o => o.id === orderId);
-            if (!item || !STATUS_MAP[newStatus]) return;
-            item.status = newStatus;
-            item.completed = newStatus === 'delivered';
-            saveOrders();
-            render();
-            const label = STATUS_MAP[newStatus].label;
-            showToast(newStatus === 'delivered' ? 'Moved to Finished Orders' : `Status: ${label}`);
+        function getFilteredSorted(list) {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = list.filter(item => {
+                const matchCat = activeCategory === 'all' || item.category === activeCategory;
+                if (!matchCat) return false;
+                if (!q) return true;
+                return (
+                    item.name.toLowerCase().includes(q) ||
+                    item.order.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q) ||
+                    (item.advertisedBy && item.advertisedBy.toLowerCase().includes(q))
+                );
+            });
+
+            return filtered.sort((a, b) => {
+                if (sortMode === 'due') return (a.dueDate || '').localeCompare(b.dueDate || '');
+                if (sortMode === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+                if (sortMode === 'price-high') return (b.price || 0) - (a.price || 0);
+                if (sortMode === 'price-low') return (a.price || 0) - (b.price || 0);
+                return 0;
+            });
         }
 
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'bg-ink text-cream px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 border border-ink transition-all duration-200 opacity-0 translate-y-2';
-            toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blush-border"></span><span>${escapeHTML(message)}</span>`;
-            container.appendChild(toast);
+        /* =========================================================
+           Rendering
+           ========================================================= */
+        function renderStats() {
+            const totalCount = orders.length;
+            const deliveredCount = orders.filter(o => o.status === 'delivered').length;
+            const activeCount = totalCount - deliveredCount;
+            const totalEarnings = orders.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+            const unpaidBalance = orders.reduce((sum, o) => sum + getRemainingBalance(o), 0);
 
-            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 220);
-            }, 2000);
+            document.getElementById('stat-total').textContent = totalCount;
+            document.getElementById('stat-completed').textContent = deliveredCount;
+            document.getElementById('stat-active').textContent = activeCount;
+            document.getElementById('stat-earnings').textContent = formatPeso(totalEarnings);
+            document.getElementById('stat-unpaid').textContent = formatPeso(unpaidBalance);
+
+            renderCategoryBreakdown(totalEarnings);
+        }
+
+        function renderCategoryBreakdown(totalEarnings) {
+            const el = document.getElementById('category-breakdown');
+            const cats = CATEGORIES.filter(c => c.key !== 'all');
+
+            el.innerHTML = cats.map(cat => {
+                const items = orders.filter(o => o.category === cat.key);
+                const count = items.length;
+                const catTotal = items.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+                const pct = totalEarnings > 0 ? Math.round((catTotal / totalEarnings) * 100) : 0;
+                const isActive = activeCategory === cat.key;
+                const borderCls = isActive ? 'border-ink ring-1 ring-ink' : cat.widgetBorder;
+
+                return `
+                    <button
+                        type="button"
+                        onclick="setCategory('${isActive ? 'all' : cat.key}')"
+                        class="text-left p-3.5 rounded-[20px] bg-paper border-[2.5px] transition cursor-pointer hover:opacity-95 ${borderCls}"
+                    >
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="inline-flex items-center gap-1.5 font-bold text-ink">
+                                <span class="w-2.5 h-2.5 rounded-full ${cat.dot}"></span>
+                                ${cat.label}
+                            </span>
+                            <span class="font-mono text-[11px] text-cocoa">${count} · ${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-dock overflow-hidden mt-2.5">
+                            <div class="h-full rounded-full ${cat.dot} transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="font-mono font-semibold text-sm text-ink mt-2">
+                            ${formatPeso(catTotal)}
+                        </div>
+                    </button>
+                `;
+            }).join('');
         }
 
         function renderCategoryTabs() {
-            categoryTabsEl.innerHTML = CATEGORIES.map(cat => {
+            const el = document.getElementById('category-tabs');
+            el.innerHTML = CATEGORIES.map(cat => {
                 const count = cat.key === 'all'
                     ? orders.length
                     : orders.filter(o => o.category === cat.key).length;
                 const isActive = activeCategory === cat.key;
-                const base = 'whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer';
-                const stateClass = isActive
-                    ? cat.pillActive
-                    : 'bg-paper border-line text-cocoa hover:text-ink hover:border-line-strong';
-                const dotHtml = cat.dot && !isActive
-                    ? `<span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>`
-                    : '';
+                const activeCls = isActive
+                    ? 'bg-paper text-ink border-ink shadow-sm'
+                    : 'bg-transparent text-cocoa border-transparent hover:bg-paper/60 hover:text-ink';
 
                 return `
-                    <button type="button" onclick="setCategory('${cat.key}')" class="${base} ${stateClass}">
-                        ${dotHtml}
+                    <button
+                        type="button"
+                        onclick="setCategory('${cat.key}')"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-[1.5px] transition ${activeCls}"
+                    >
+                        <span class="w-2 h-2 rounded-full ${cat.dot}"></span>
                         <span>${cat.label}</span>
                         <span class="font-mono text-[11px] opacity-75">${count}</span>
                     </button>
@@ -1146,189 +1093,394 @@
             }).join('');
         }
 
-        function getVisibleOrders() {
-            const filtered = orders.filter(o => {
-                const matchesCat = activeCategory === 'all' || o.category === activeCategory;
-                const matchesSearch = !searchQuery ||
-                    o.name.toLowerCase().includes(searchQuery) ||
-                    o.order.toLowerCase().includes(searchQuery) ||
-                    o.category.toLowerCase().includes(searchQuery);
-                return matchesCat && matchesSearch;
-            });
-
-            return filtered.sort((a, b) => {
-                if (sortBy === 'due') {
-                    return (a.dueDate || '').localeCompare(b.dueDate || '');
-                }
-                if (sortBy === 'newest') {
-                    return (b.createdAt || 0) - (a.createdAt || 0);
-                }
-                if (sortBy === 'price-high') {
-                    return (Number(b.price) || 0) - (Number(a.price) || 0);
-                }
-                if (sortBy === 'price-low') {
-                    return (Number(a.price) || 0) - (Number(b.price) || 0);
-                }
-                return 0;
-            });
-        }
-
-        function updateSummary() {
-            const total = orders.length;
-            const completed = orders.filter(o => normalizeOrderStatus(o) === 'delivered').length;
-            const pending = total - completed;
-            const earnings = orders.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
-
-            document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-pending').textContent = pending;
-            document.getElementById('stat-completed').textContent = completed;
-            document.getElementById('stat-earnings').textContent = formatPeso(earnings);
-        }
-
         function buildStatusSelect(item) {
-            const current = normalizeOrderStatus(item);
-            const meta = STATUS_MAP[current];
-            const options = STATUSES.map(s =>
-                `<option value="${s.key}" ${s.key === current ? 'selected' : ''}>${s.label}</option>`
-            ).join('');
+            const style = STATUS_STYLES[item.status] || STATUS_STYLES['not started'];
             return `
                 <select
-                    aria-label="Order status for ${escapeHTML(item.name)}"
+                    aria-label="Order status for ${escapeHtml(item.name)}"
                     onchange="updateOrderStatus('${item.id}', this.value)"
-                    class="text-[11px] font-bold rounded-full px-2.5 py-1 border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blush-border/60 transition ${meta.cls}"
+                    class="pill-select text-xs font-bold px-2.5 py-1 rounded-full border-[1.5px] cursor-pointer focus:outline-none ${style}"
                 >
-                    ${options}
+                    <option value="not started" ${item.status === 'not started' ? 'selected' : ''}>Not Started</option>
+                    <option value="almost done" ${item.status === 'almost done' ? 'selected' : ''}>Almost Done</option>
+                    <option value="to be delivered" ${item.status === 'to be delivered' ? 'selected' : ''}>To Be Delivered</option>
+                    <option value="delivered" ${item.status === 'delivered' ? 'selected' : ''}>Delivered</option>
                 </select>
             `;
         }
 
-        function appendOrderItem(item, targetTable, targetCards, isFinished = false) {
-            const cat = CATEGORY_MAP[item.category] || { label: item.category, badge: 'bg-cream border border-line text-cocoa' };
-            const due = getDueMeta(item.dueDate, isFinished);
-            const doneFade = isFinished ? 'opacity-65' : '';
-            const strike = isFinished ? 'line-through decoration-cocoa-light' : '';
-            const statusSelect = buildStatusSelect(item);
+        function buildPaymentSelect(item) {
+            const style = PAYMENT_STYLES[item.paymentStatus] || PAYMENT_STYLES['unpaid'];
+            const balance = getRemainingBalance(item);
+            const balanceHtml = balance > 0
+                ? `<div class="font-mono text-[10px] font-semibold text-blush-ink mt-1 pl-1">${formatPeso(balance)} left</div>`
+                : '';
 
-            // Desktop Table Row
+            return `
+                <div>
+                    <select
+                        aria-label="Payment status for ${escapeHtml(item.name)}"
+                        onchange="updatePaymentStatus('${item.id}', this.value)"
+                        class="pill-select text-xs font-bold px-2.5 py-1 rounded-full border-[1.5px] cursor-pointer focus:outline-none ${style}"
+                    >
+                        <option value="unpaid" ${item.paymentStatus === 'unpaid' ? 'selected' : ''}>Unpaid</option>
+                        <option value="downpayment" ${item.paymentStatus === 'downpayment' ? 'selected' : ''}>50% DP</option>
+                        <option value="paid" ${item.paymentStatus === 'paid' ? 'selected' : ''}>Paid</option>
+                    </select>
+                    ${balanceHtml}
+                </div>
+            `;
+        }
+
+        function buildTableRow(item, isFinished) {
+            const cat = getCategoryMeta(item.category);
+            const due = getDueInfo(item.dueDate, isFinished);
+            const advHtml = item.advertisedBy
+                ? `<div class="text-[11px] text-cocoa-light mt-0.5 truncate max-w-[180px]">Advertised by: ${escapeHtml(item.advertisedBy)}</div>`
+                : '';
+
             const tr = document.createElement('tr');
-            tr.className = `hover:bg-cream/60 transition-colors ${doneFade}`;
+            tr.className = 'hover:bg-dock/30 transition';
             tr.innerHTML = `
-                <td class="py-3.5 pl-5 pr-3 whitespace-nowrap">
-                    ${statusSelect}
+                <td class="py-3 pl-5 pr-3 align-middle">${buildStatusSelect(item)}</td>
+                <td class="py-3 px-3 align-middle">
+                    <div class="font-semibold text-ink">${escapeHtml(item.name)}</div>
+                    ${advHtml}
                 </td>
-                <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap ${strike}">
-                    ${escapeHTML(item.name)}
-                </td>
-                <td class="py-3.5 px-4 text-cocoa max-w-xs">
-                    ${escapeHTML(item.order)}
-                </td>
-                <td class="py-3.5 px-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cat.badge}">
+                <td class="py-3 px-3 align-middle text-ink/90">${escapeHtml(item.order)}</td>
+                <td class="py-3 px-3 align-middle">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border-[1.5px] ${cat.pill}">
+                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
                         ${cat.label}
                     </span>
                 </td>
-                <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs ${due.textClass}">
-                    ${formatDate(item.dueDate)}${due.label}
-                </td>
-                <td class="py-3.5 px-4 text-right font-mono font-medium text-ink whitespace-nowrap">
-                    ${formatPeso(item.price)}
-                </td>
-                <td class="py-3.5 pl-2 pr-5 text-right whitespace-nowrap">
-                    <div class="inline-flex items-center gap-0.5">
-                        <button type="button" onclick="openModal('${item.id}')" title="Edit order" class="p-1.5 rounded-lg text-cocoa-light hover:text-ink hover:bg-line/50 transition">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <td class="py-3 px-3 align-middle whitespace-nowrap text-xs font-medium text-cocoa">${due.text}${due.badge}</td>
+                <td class="py-3 px-3 align-middle">${buildPaymentSelect(item)}</td>
+                <td class="py-3 px-3 align-middle text-right font-mono font-semibold text-ink whitespace-nowrap">${formatPeso(item.price)}</td>
+                <td class="py-3 pl-2 pr-5 align-middle text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1">
+                        <button type="button" onclick="openModal('${item.id}')" aria-label="Edit order" class="p-1.5 rounded-xl text-cocoa hover:text-ink hover:bg-dock transition">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
-                        <button type="button" onclick="openDeleteModal('${item.id}')" title="Delete order" class="p-1.5 rounded-lg text-cocoa-light hover:text-blush-ink hover:bg-blush-bg transition">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <button type="button" onclick="openDeleteModal('${item.id}')" aria-label="Delete order" class="p-1.5 rounded-xl text-cocoa hover:text-blush-ink hover:bg-blush-bg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </td>
             `;
-            targetTable.appendChild(tr);
-
-            // Mobile / iPad Card
-            const card = document.createElement('div');
-            card.className = `bg-paper border border-line rounded-2xl p-4 space-y-3 ${doneFade}`;
-            card.innerHTML = `
-                <div class="space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <h3 class="font-semibold text-ink text-sm truncate ${strike}">${escapeHTML(item.name)}</h3>
-                            <p class="text-xs text-cocoa mt-0.5 leading-relaxed">${escapeHTML(item.order)}</p>
-                        </div>
-                        <span class="font-mono font-medium text-sm text-ink shrink-0">${formatPeso(item.price)}</span>
-                    </div>
-                    <div>
-                        ${statusSelect}
-                    </div>
-                </div>
-                <div class="flex items-center justify-between pt-2 border-t border-line/70">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${cat.badge}">
-                            ${cat.label}
-                        </span>
-                        <span class="font-mono text-[11px] ${due.textClass}">
-                            ${formatDate(item.dueDate)}${due.label}
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-0.5">
-                        <button type="button" onclick="openModal('${item.id}')" class="p-1.5 rounded-lg text-cocoa-light hover:text-ink transition">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="openDeleteModal('${item.id}')" class="p-1.5 rounded-lg text-cocoa-light hover:text-blush-ink transition">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-            targetCards.appendChild(card);
+            return tr;
         }
 
-        function render() {
-            updateSummary();
-            renderCategoryTabs();
+        function buildOrderCard(item, isFinished) {
+            const cat = getCategoryMeta(item.category);
+            const due = getDueInfo(item.dueDate, isFinished);
+            const advHtml = item.advertisedBy
+                ? `<p class="text-[11px] text-cocoa-light mt-0.5 truncate">Advertised by: ${escapeHtml(item.advertisedBy)}</p>`
+                : '';
 
-            const visible = getVisibleOrders();
-            const activeOrders = visible.filter(o => normalizeOrderStatus(o) !== 'delivered');
-            const finishedOrders = visible.filter(o => normalizeOrderStatus(o) === 'delivered');
+            const card = document.createElement('div');
+            card.className = `widget-card ${cat.widgetBorder} p-4 space-y-3 ${isFinished ? 'opacity-90' : ''}`;
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-ink truncate">${escapeHtml(item.name)}</h3>
+                        ${advHtml}
+                        <p class="text-sm text-cocoa mt-1">${escapeHtml(item.order)}</p>
+                    </div>
+                    <span class="font-mono font-semibold text-base text-ink shrink-0">${formatPeso(item.price)}</span>
+                </div>
 
-            document.getElementById('showing-label').textContent =
-                `Showing ${visible.length} of ${orders.length} order${orders.length === 1 ? '' : 's'}`;
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold border-[1.5px] ${cat.pill}">
+                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>
+                        ${cat.label}
+                    </span>
+                    <span class="text-cocoa font-medium">${due.text}${due.badge}</span>
+                </div>
+
+                <div class="flex flex-wrap items-start justify-between gap-2 pt-2 border-t border-line">
+                    <div class="flex flex-wrap items-start gap-2">
+                        ${buildStatusSelect(item)}
+                        ${buildPaymentSelect(item)}
+                    </div>
+                    <div class="inline-flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openModal('${item.id}')" aria-label="Edit order" class="p-1.5 rounded-xl text-cocoa hover:text-ink hover:bg-dock transition">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="openDeleteModal('${item.id}')" aria-label="Delete order" class="p-1.5 rounded-xl text-cocoa hover:text-blush-ink hover:bg-blush-bg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function renderLists() {
+            const activeOrders = getFilteredSorted(orders.filter(o => o.status !== 'delivered'));
+            const finishedOrders = getFilteredSorted(orders.filter(o => o.status === 'delivered'));
+
+            const tableBody = document.getElementById('orders-table-body');
+            const cardList = document.getElementById('orders-card-list');
+            const finishedTableBody = document.getElementById('finished-table-body');
+            const finishedCardList = document.getElementById('finished-card-list');
+            const finishedSection = document.getElementById('finished-section');
+            const emptyState = document.getElementById('empty-state');
+            const resetFiltersBtn = document.getElementById('reset-filters-btn');
+            const desktopWrapper = document.getElementById('desktop-table-wrapper');
 
             tableBody.innerHTML = '';
             cardList.innerHTML = '';
             finishedTableBody.innerHTML = '';
             finishedCardList.innerHTML = '';
 
-            if (activeOrders.length === 0) {
+            // Populate Active
+            activeOrders.forEach(item => {
+                tableBody.appendChild(buildTableRow(item, false));
+                cardList.appendChild(buildOrderCard(item, false));
+            });
+
+            // Populate Finished
+            finishedOrders.forEach(item => {
+                finishedTableBody.appendChild(buildTableRow(item, true));
+                finishedCardList.appendChild(buildOrderCard(item, true));
+            });
+
+            // Show/hide empty state & active wrapper
+            const hasActive = activeOrders.length > 0;
+            const hasFinished = finishedOrders.length > 0;
+            const hasFilter = activeCategory !== 'all' || searchQuery.trim() !== '';
+
+            if (!hasActive && !hasFinished) {
+                emptyState.classList.remove('hidden');
+                resetFiltersBtn.classList.toggle('hidden', !hasFilter);
                 desktopWrapper.classList.add('hidden');
-                if (finishedOrders.length === 0) {
-                    emptyState.classList.remove('hidden');
-                    const hasFilters = activeCategory !== 'all' || searchQuery.length > 0;
-                    resetFiltersBtn.classList.toggle('hidden', !hasFilters);
-                } else {
-                    emptyState.classList.add('hidden');
-                }
+                cardList.classList.add('hidden');
             } else {
                 emptyState.classList.add('hidden');
                 applyLayoutUI();
-                activeOrders.forEach(item => appendOrderItem(item, tableBody, cardList, false));
+                if (!hasActive) {
+                    desktopWrapper.classList.add('hidden');
+                    cardList.classList.add('hidden');
+                }
             }
 
-            if (finishedOrders.length === 0) {
-                finishedSection.classList.add('hidden');
-            } else {
-                finishedSection.classList.remove('hidden');
-                finishedCountEl.textContent = finishedOrders.length;
-                finishedContent.classList.toggle('hidden', !showFinished);
-                finishedToggleBtn.textContent = showFinished ? 'Hide' : 'Show';
-                finishedOrders.forEach(item => appendOrderItem(item, finishedTableBody, finishedCardList, true));
-            }
+            // Finished section visibility
+            finishedSection.classList.toggle('hidden', !hasFinished);
+            document.getElementById('finished-count').textContent = finishedOrders.length;
 
-            lucide.createIcons();
+            const shownTotal = activeOrders.length + finishedOrders.length;
+            document.getElementById('showing-label').textContent = `Showing ${shownTotal} order${shownTotal === 1 ? '' : 's'}`;
         }
 
-        window.addEventListener('DOMContentLoaded', init);
+        function renderAll() {
+            renderStats();
+            renderCategoryTabs();
+            renderLists();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        /* =========================================================
+           Add / Edit Modal Logic
+           ========================================================= */
+        function handlePaymentModalChange() {
+            const payment = document.getElementById('field-payment').value;
+            const wrapper = document.getElementById('dp-field-wrapper');
+            const price = Number(document.getElementById('field-price').value) || 0;
+            const paidInput = document.getElementById('field-amount-paid');
+
+            if (payment === 'downpayment') {
+                wrapper.classList.remove('hidden');
+                if (!paidInput.value || Number(paidInput.value) === 0 || Number(paidInput.value) === price) {
+                    paidInput.value = (Math.round(price * 0.5 * 100) / 100) || '';
+                }
+                updateDpBalancePreview();
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        function updateDpBalancePreview() {
+            const price = Number(document.getElementById('field-price').value) || 0;
+            const paid = Number(document.getElementById('field-amount-paid').value) || 0;
+            const remaining = Math.max(0, Math.round((price - paid) * 100) / 100);
+            document.getElementById('dp-balance-preview').textContent = `${formatPeso(remaining)} left`;
+        }
+
+        function openModal(editId = null) {
+            const modal = document.getElementById('order-modal');
+            const title = document.getElementById('modal-title');
+            const form = document.getElementById('order-form');
+            form.reset();
+
+            if (editId) {
+                const item = orders.find(o => o.id === editId);
+                if (!item) return;
+                title.textContent = 'Edit Order';
+                document.getElementById('field-id').value = item.id;
+                document.getElementById('field-name').value = item.name;
+                document.getElementById('field-order').value = item.order;
+                document.getElementById('field-category').value = item.category;
+                document.getElementById('field-price').value = item.price;
+                document.getElementById('field-due').value = item.dueDate;
+                document.getElementById('field-advertised').value = item.advertisedBy || '';
+                document.getElementById('field-status').value = item.status;
+                document.getElementById('field-payment').value = item.paymentStatus;
+                document.getElementById('field-amount-paid').value = item.amountPaid || '';
+            } else {
+                title.textContent = 'New Order';
+                document.getElementById('field-id').value = '';
+                document.getElementById('field-due').value = new Date().toISOString().split('T')[0];
+                document.getElementById('field-status').value = 'not started';
+                document.getElementById('field-payment').value = 'unpaid';
+            }
+
+            handlePaymentModalChange();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('field-name').focus(), 50);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('order-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('field-price').addEventListener('input', () => {
+            if (document.getElementById('field-payment').value === 'downpayment') {
+                updateDpBalancePreview();
+            }
+        });
+
+        document.getElementById('order-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('field-id').value;
+            const price = Math.max(0, Number(document.getElementById('field-price').value) || 0);
+            const paymentStatus = document.getElementById('field-payment').value;
+            let amountPaid = 0;
+
+            if (paymentStatus === 'paid') {
+                amountPaid = price;
+            } else if (paymentStatus === 'downpayment') {
+                const rawPaid = Number(document.getElementById('field-amount-paid').value);
+                amountPaid = isNaN(rawPaid) ? Math.round(price * 0.5 * 100) / 100 : Math.min(Math.max(0, rawPaid), price);
+            }
+
+            const payload = normalizeOrder({
+                id: id || ('ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                name: document.getElementById('field-name').value,
+                order: document.getElementById('field-order').value,
+                category: document.getElementById('field-category').value,
+                price: price,
+                dueDate: document.getElementById('field-due').value,
+                advertisedBy: document.getElementById('field-advertised').value,
+                status: document.getElementById('field-status').value,
+                paymentStatus: paymentStatus,
+                amountPaid: amountPaid,
+                createdAt: id ? (orders.find(o => o.id === id)?.createdAt || Date.now()) : Date.now()
+            });
+
+            if (id) {
+                const idx = orders.findIndex(o => o.id === id);
+                if (idx !== -1) orders[idx] = payload;
+            } else {
+                orders.unshift(payload);
+            }
+
+            saveOrders();
+            closeModal();
+            renderAll();
+        });
+
+        /* =========================================================
+           Delete & Clear Modals
+           ========================================================= */
+        function openDeleteModal(id) {
+            const item = orders.find(o => o.id === id);
+            if (!item) return;
+            deleteTargetId = id;
+            document.getElementById('delete-modal-desc').textContent = `Remove "${item.order}" for ${item.name}?`;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (!deleteTargetId) return;
+            orders = orders.filter(o => o.id !== deleteTargetId);
+            saveOrders();
+            closeDeleteModal();
+            renderAll();
+        });
+
+        function openClearModal() {
+            if (orders.length === 0) return;
+            const modal = document.getElementById('clear-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClearModal() {
+            const modal = document.getElementById('clear-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmClearAll() {
+            orders = [];
+            saveOrders();
+            closeClearModal();
+            renderAll();
+        }
+
+        /* =========================================================
+           Global Listeners & Boot
+           ========================================================= */
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderLists();
+            if (window.lucide) lucide.createIcons();
+        });
+
+        document.getElementById('sort-select').addEventListener('change', (e) => {
+            sortMode = e.target.value;
+            renderLists();
+            if (window.lucide) lucide.createIcons();
+        });
+
+        // Close modals on Escape or backdrop click
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeDeleteModal();
+                closeClearModal();
+            }
+        });
+        ['order-modal', 'delete-modal', 'clear-modal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) {
+                    closeModal();
+                    closeDeleteModal();
+                    closeClearModal();
+                }
+            });
+        });
+
+        // Boot app
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadOrders();
+            initLayout();
+            renderAll();
+        });
     </script>
 </body>
 </html>
