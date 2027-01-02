@@ -201,28 +201,48 @@
         </section>
 
         <!-- Active Orders -->
-        <section class="space-y-2.5">
+        <section class="space-y-3">
             <div class="flex items-center justify-between px-1">
-                <h2 class="font-display text-xl font-semibold flex items-center gap-2">
+                <h2 class="font-display text-xl font-bold flex items-center gap-2">
                     <span>Active Orders</span>
-                    <span id="active-count-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-dock border border-line">0</span>
+                    <span id="active-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-dock border border-line text-cocoa">0</span>
                 </h2>
-                <button type="button" onclick="resetFilters()" class="text-xs font-semibold text-cocoa hover:text-ink underline">Reset filters</button>
             </div>
-            <div id="active-orders-container"></div>
+            <div id="active-orders-container" class="space-y-3"></div>
         </section>
 
-        <!-- Collapsible Finished Orders -->
-        <section class="dock-pill overflow-hidden" style="border-color: var(--sage-border);">
-            <button type="button" onclick="toggleFinished()" class="w-full px-5 py-3.5 flex items-center justify-between text-left">
-                <span class="font-display text-lg font-semibold flex items-center gap-2 text-sage-ink">
-                    <span>Finished Orders</span>
-                    <span id="finished-count-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-sage-bg border border-sage-border">0</span>
-                </span>
-                <span id="finished-chevron" class="text-sm font-semibold text-cocoa">Show</span>
+        <!-- Finished Orders (Collapsible) -->
+        <section class="space-y-3">
+            <button type="button" onclick="toggleFinished()" class="w-full widget-card px-5 py-3.5 flex items-center justify-between text-left hover:opacity-95 transition" style="border-color: var(--sage-border);">
+                <div class="flex items-center gap-2.5">
+                    <span class="font-display text-lg font-bold">Finished Orders</span>
+                    <span id="finished-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-sage-bg text-sage-ink border border-sage-border">0</span>
+                </div>
+                <span id="finished-chevron" class="text-xs font-semibold text-cocoa">Show</span>
             </button>
-            <div id="finished-orders-container" class="hidden px-4 pb-4"></div>
+            <div id="finished-orders-container" class="hidden space-y-2"></div>
         </section>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="widget-card w-full max-w-md p-5 space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+                <h3 class="font-display text-xl font-bold">Order Receipt</h3>
+                <button type="button" onclick="closeReceipt()" class="px-2.5 py-1 rounded-lg border border-line text-sm font-semibold hover:bg-dock">Close</button>
+            </div>
+
+            <div id="receipt-preview-card" class="rounded-2xl border-2 border-pink-border bg-[#FAF7F5] text-[#4A3C35] p-5 space-y-3 font-sans">
+                <!-- Populated dynamically by openReceipt() -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="copyReceiptText()" class="px-3.5 py-2 rounded-xl border border-line bg-surface text-xs font-semibold hover:bg-dock">Copy Text</button>
+                <button type="button" onclick="shareReceipt()" class="px-3.5 py-2 rounded-xl border border-blue-border bg-blue-bg text-blue-ink text-xs font-semibold hover:opacity-90">Send / Share</button>
+                <button type="button" onclick="downloadReceiptPng()" class="px-4 py-2 rounded-xl font-semibold text-xs bg-pink-bg text-pink-ink border-2 border-pink-border hover:opacity-90">Download PNG</button>
+            </div>
+            <p id="receipt-toast" class="hidden text-center text-xs font-semibold text-sage-ink"></p>
+        </div>
     </div>
 
     <!-- Add / Edit Order Modal -->
@@ -328,7 +348,7 @@
             sticker: { '3x3': 5, '4.5x4.5': 5, '6x6': 5 },
             photobooth: { base: 50, extraStrip: 25 },
             'fuzzy wire': { keychainDefault: 30 },
-            pin: { '5.5cm': 35 },
+            pin: { '5.5cm': 25 },
         };
 
         const STATUS_LABELS = {
@@ -352,6 +372,7 @@
         let sortMode = 'due';
         let layoutMode = 'desktop';
         let showFinished = false;
+        let currentReceiptOrderId = null;
 
         function formatPeso(n) {
             return '₱' + (Number(n) || 0).toFixed(2);
@@ -1054,6 +1075,267 @@
             closeModal();
             renderAll();
             await upsertOrderCloud(order);
+            if (!existing) {
+                openReceipt(order.id);
+            }
+        }
+
+        function getReceiptOrder() {
+            return orders.find(o => o.id === currentReceiptOrderId) || null;
+        }
+
+        function openReceipt(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            currentReceiptOrderId = order.id;
+
+            const total = getOrderTotal(order);
+            const rem = getRemainingBalance(order);
+            const paid = Math.max(0, total - rem);
+            const receiptNo = String(order.id).slice(0, 8).toUpperCase();
+            const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+
+            const itemsHtml = (order.items || []).map(it => {
+                const unit = it.category === 'fuzzy wire' ? (Number(it.price) || 0) : computeMenuPrice(it.category, it.specs);
+                const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+                const sub = unit * qty;
+                return `
+                    <div class="flex items-start justify-between gap-2 text-xs py-1.5 border-b border-dashed border-[#DDD5CE]">
+                        <div>
+                            <div class="font-semibold">${escapeHtml(it.item)} <span class="font-mono text-[#7A675E]">x${qty}</span></div>
+                            <div class="text-[11px] text-[#7A675E]">${escapeHtml(CATEGORIES[it.category]?.label || it.category)} · ${escapeHtml(formatItemSpecs(it))}</div>
+                        </div>
+                        <div class="font-mono font-semibold whitespace-nowrap">${formatPeso(sub)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('receipt-preview-card').innerHTML = `
+                <div class="text-center border-b-2 border-dashed border-[#F4B8C4] pb-2.5">
+                    <div class="font-display text-2xl font-bold tracking-tight">un/employed</div>
+                    <div class="text-[11px] text-[#7A675E]">TikTok: unemployed_diy · FB: un/employed</div>
+                    <div class="text-[10px] text-[#7A675E] mt-1 font-mono">Receipt #${receiptNo}${dateStr ? ' · ' + escapeHtml(dateStr) : ''}</div>
+                </div>
+                <div class="text-xs space-y-0.5">
+                    <div class="flex justify-between"><span class="text-[#7A675E]">Customer</span><span class="font-semibold">${escapeHtml(order.name)}</span></div>
+                    ${order.dueDate ? `<div class="flex justify-between"><span class="text-[#7A675E]">Due Date</span><span class="font-mono">${escapeHtml(order.dueDate)}</span></div>` : ''}
+                    <div class="flex justify-between"><span class="text-[#7A675E]">Payment</span><span class="font-semibold">${escapeHtml(PAYMENT_LABELS[order.paymentStatus] || order.paymentStatus)}</span></div>
+                </div>
+                <div class="pt-1">${itemsHtml}</div>
+                <div class="space-y-1 text-xs pt-1">
+                    <div class="flex justify-between font-bold text-sm"><span>Total</span><span class="font-mono">${formatPeso(total)}</span></div>
+                    <div class="flex justify-between text-[#7A675E]"><span>Paid</span><span class="font-mono">${formatPeso(paid)}</span></div>
+                    <div class="flex justify-between font-semibold ${rem > 0 ? 'text-[#A64D63]' : 'text-[#3D6E4C]'}"><span>Balance</span><span class="font-mono">${formatPeso(rem)}</span></div>
+                </div>
+                <div class="text-center text-[11px] text-[#7A675E] pt-2 border-t border-dashed border-[#DDD5CE]">
+                    Thank you for supporting un/employed!
+                </div>
+            `;
+
+            document.getElementById('receipt-toast').classList.add('hidden');
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function closeReceipt() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+        }
+
+        function showReceiptToast(msg) {
+            const el = document.getElementById('receipt-toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+
+        function buildReceiptText(order) {
+            const total = getOrderTotal(order);
+            const rem = getRemainingBalance(order);
+            const paid = Math.max(0, total - rem);
+            const receiptNo = String(order.id).slice(0, 8).toUpperCase();
+            const lines = [
+                'un/employed — Order Receipt',
+                `Receipt #${receiptNo}`,
+                `Customer: ${order.name}`,
+                order.dueDate ? `Due Date: ${order.dueDate}` : null,
+                `Payment: ${PAYMENT_LABELS[order.paymentStatus] || order.paymentStatus}`,
+                '----------------------------',
+                ...(order.items || []).map(it => {
+                    const unit = it.category === 'fuzzy wire' ? (Number(it.price) || 0) : computeMenuPrice(it.category, it.specs);
+                    const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+                    return `• ${it.item} x${qty} (${formatItemSpecs(it)}) — ${formatPeso(unit * qty)}`;
+                }),
+                '----------------------------',
+                `Total: ${formatPeso(total)}`,
+                `Paid: ${formatPeso(paid)}`,
+                `Balance: ${formatPeso(rem)}`,
+                'Thank you for supporting un/employed!',
+            ].filter(Boolean);
+            return lines.join('\n');
+        }
+
+        function renderReceiptCanvas(order) {
+            const items = order.items || [];
+            const width = 560;
+            const height = 340 + items.length * 48;
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#FAF7F5';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.strokeStyle = '#F4B8C4';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(18, 18, width - 36, height - 36);
+
+            let y = 66;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#4A3C35';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText('un/employed', width / 2, y);
+            y += 22;
+            ctx.fillStyle = '#7A675E';
+            ctx.font = '13px sans-serif';
+            ctx.fillText('TikTok: unemployed_diy  ·  FB: un/employed', width / 2, y);
+            y += 20;
+            ctx.font = '12px monospace';
+            ctx.fillText(`Receipt #${String(order.id).slice(0, 8).toUpperCase()}`, width / 2, y);
+
+            y += 24;
+            ctx.strokeStyle = '#F4B8C4';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(42, y);
+            ctx.lineTo(width - 42, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            y += 28;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#4A3C35';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText(`Customer: ${order.name}`, 44, y);
+            ctx.textAlign = 'right';
+            ctx.font = '13px sans-serif';
+            ctx.fillText(`Payment: ${PAYMENT_LABELS[order.paymentStatus] || order.paymentStatus}`, width - 44, y);
+
+            if (order.dueDate) {
+                y += 20;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#7A675E';
+                ctx.font = '12px monospace';
+                ctx.fillText(`Due: ${order.dueDate}`, 44, y);
+            }
+
+            y += 28;
+            for (const it of items) {
+                const unit = it.category === 'fuzzy wire' ? (Number(it.price) || 0) : computeMenuPrice(it.category, it.specs);
+                const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#4A3C35';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText(`${it.item} x${qty}`, 44, y);
+                ctx.textAlign = 'right';
+                ctx.font = 'bold 14px monospace';
+                ctx.fillText(formatPeso(unit * qty), width - 44, y);
+                y += 18;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#7A675E';
+                ctx.font = '12px sans-serif';
+                ctx.fillText(`${CATEGORIES[it.category]?.label || it.category} · ${formatItemSpecs(it)}`, 44, y);
+                y += 28;
+            }
+
+            const total = getOrderTotal(order);
+            const rem = getRemainingBalance(order);
+            const paid = Math.max(0, total - rem);
+
+            ctx.strokeStyle = '#DDD5CE';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(42, y - 10);
+            ctx.lineTo(width - 42, y - 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            y += 14;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#4A3C35';
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText('Total', 44, y);
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 17px monospace';
+            ctx.fillText(formatPeso(total), width - 44, y);
+
+            y += 22;
+            ctx.font = '13px sans-serif';
+            ctx.fillStyle = '#7A675E';
+            ctx.textAlign = 'left';
+            ctx.fillText('Paid', 44, y);
+            ctx.textAlign = 'right';
+            ctx.font = '13px monospace';
+            ctx.fillText(formatPeso(paid), width - 44, y);
+
+            y += 22;
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillStyle = rem > 0 ? '#A64D63' : '#3D6E4C';
+            ctx.textAlign = 'left';
+            ctx.fillText('Balance', 44, y);
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 13px monospace';
+            ctx.fillText(formatPeso(rem), width - 44, y);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#7A675E';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('Thank you for supporting un/employed!', width / 2, height - 38);
+
+            return canvas;
+        }
+
+        function downloadReceiptPng() {
+            const order = getReceiptOrder();
+            if (!order) return;
+            const canvas = renderReceiptCanvas(order);
+            const link = document.createElement('a');
+            const safeName = order.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'order';
+            link.download = `unemployed-receipt-${safeName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showReceiptToast('Receipt PNG downloaded!');
+        }
+
+        async function copyReceiptText() {
+            const order = getReceiptOrder();
+            if (!order) return;
+            try {
+                await navigator.clipboard.writeText(buildReceiptText(order));
+                showReceiptToast('Receipt text copied!');
+            } catch (_) {
+                showReceiptToast('Could not copy automatically.');
+            }
+        }
+
+        async function shareReceipt() {
+            const order = getReceiptOrder();
+            if (!order) return;
+            const text = buildReceiptText(order);
+            try {
+                if (navigator.share) {
+                    const canvas = renderReceiptCanvas(order);
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    const file = blob ? new File([blob], 'unemployed-receipt.png', { type: 'image/png' }) : null;
+                    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: `Receipt — ${order.name}`, text, files: [file] });
+                        return;
+                    }
+                    await navigator.share({ title: `Receipt — ${order.name}`, text });
+                    return;
+                }
+            } catch (_) {}
+            await copyReceiptText();
         }
 
         function renderCategoryPills() {
@@ -1211,6 +1493,7 @@
                                             <td class="py-3.5 px-4 align-top font-mono text-xs text-cocoa">${escapeHtml(o.dueDate || '—')}</td>
                                             <td class="py-3.5 px-4 align-top font-mono font-semibold">${formatPeso(getOrderTotal(o))}</td>
                                             <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1">
+                                                <button type="button" onclick="openReceipt('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs hover:bg-dock" title="View / download receipt">Receipt</button>
                                                 <button type="button" onclick="togglePin('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs ${o.pinned ? 'bg-pink-bg text-pink-ink border-pink-border' : 'hover:bg-dock'}" title="Pin order">📌</button>
                                                 <button type="button" onclick="openModal('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs hover:bg-dock">Edit</button>
                                                 <button type="button" onclick="deleteOrderCloud('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs text-pink-ink hover:bg-pink-bg">Delete</button>
@@ -1245,6 +1528,7 @@
                                     ${rem > 0 ? `<span class="text-[11px] font-mono text-cocoa">${formatPeso(rem)} left</span>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1">
+                                    <button type="button" onclick="openReceipt('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs">Receipt</button>
                                     <button type="button" onclick="togglePin('${o.id}')" class="px-2 py-1 rounded-lg border border-line text-xs">📌</button>
                                     <button type="button" onclick="openModal('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs">Edit</button>
                                     <button type="button" onclick="deleteOrderCloud('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs text-pink-ink">Delete</button>
@@ -1266,6 +1550,7 @@
                             <div class="space-y-1 mt-1">${buildItemsHtml(o)}</div>
                         </div>
                         <div class="flex items-center gap-2">
+                            <button type="button" onclick="openReceipt('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs hover:bg-dock">Receipt</button>
                             ${buildStatusSelect(o)}
                             <button type="button" onclick="deleteOrderCloud('${o.id}')" class="px-2.5 py-1 rounded-lg border border-line text-xs text-pink-ink">Delete</button>
                         </div>
